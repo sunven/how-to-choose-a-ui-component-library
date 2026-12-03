@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import {
+  App as AntdApp,
   Button,
   ConfigProvider,
   DatePicker,
@@ -12,7 +13,6 @@ import {
   Switch,
   Table,
   Tag,
-  message,
   theme,
 } from 'antd'
 import type { ColumnType, ColumnsType, TableProps } from 'antd/es/table'
@@ -104,8 +104,8 @@ function FormField({ field }: { field: UserFieldSpec }) {
   )
 }
 
-export function AntDesignShowcase({ users }: ShowcaseProps) {
-  const mode = useThemeMode()
+function AntDesignShowcaseContent({ users }: ShowcaseProps) {
+  const { message } = AntdApp.useApp()
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState<User | null>(null)
   const [form] = Form.useForm<UserInput>()
@@ -227,76 +227,86 @@ export function AntDesignShowcase({ users }: ShowcaseProps) {
   }
 
   return (
+    <div className="space-y-4">
+      <Space wrap className="w-full justify-between">
+        <Space wrap>
+          <Input.Search
+            allowClear
+            placeholder={SHOWCASE_FILTERS.keywordPlaceholder}
+            style={{ width: 220 }}
+            value={users.filters.keyword}
+            onChange={(e) => users.setKeyword(e.target.value)}
+          />
+          <Select
+            style={{ width: 120 }}
+            value={users.filters.role}
+            onChange={users.setRoleFilter}
+            options={SHOWCASE_FILTER_OPTIONS.role}
+          />
+          <Select
+            style={{ width: 120 }}
+            value={users.filters.status}
+            onChange={users.setStatusFilter}
+            options={SHOWCASE_FILTER_OPTIONS.status}
+          />
+        </Space>
+        <Button type="primary" onClick={openCreate}>
+          新建用户
+        </Button>
+      </Space>
+
+      <Table<User>
+        rowKey="id"
+        size="middle"
+        columns={columns}
+        dataSource={users.users}
+        onChange={onChange}
+        rowSelection={{
+          selectedRowKeys: users.selectedIds,
+          onChange: (keys) => users.replacePageSelection(keys as string[]),
+        }}
+        pagination={{
+          current: users.page,
+          pageSize: users.pageSize,
+          total: users.total,
+          showSizeChanger: false,
+          showTotal: (t) => `共 ${t} 条`,
+          onChange: users.setPage,
+        }}
+      />
+
+      <Modal
+        title={editing ? '编辑用户' : '新建用户'}
+        open={open}
+        onCancel={() => setOpen(false)}
+        onOk={submit}
+        okText="提交"
+        cancelText="取消"
+        destroyOnHidden
+      >
+        <Form form={form} layout="vertical" className="mt-2">
+          {USER_FORM_FIELDS.map((field) => (
+            <FormField key={field.key} field={field} />
+          ))}
+        </Form>
+      </Modal>
+    </div>
+  )
+}
+
+export function AntDesignShowcase({ users }: ShowcaseProps) {
+  const mode = useThemeMode()
+
+  return (
     <ConfigProvider
       locale={zhCN}
       theme={{
         algorithm: mode === 'dark' ? theme.darkAlgorithm : theme.defaultAlgorithm,
       }}
     >
-      <div className="space-y-4">
-        <Space wrap className="w-full justify-between">
-          <Space wrap>
-            <Input.Search
-              allowClear
-              placeholder={SHOWCASE_FILTERS.keywordPlaceholder}
-              style={{ width: 220 }}
-              value={users.filters.keyword}
-              onChange={(e) => users.setKeyword(e.target.value)}
-            />
-            <Select
-              style={{ width: 120 }}
-              value={users.filters.role}
-              onChange={users.setRoleFilter}
-              options={SHOWCASE_FILTER_OPTIONS.role}
-            />
-            <Select
-              style={{ width: 120 }}
-              value={users.filters.status}
-              onChange={users.setStatusFilter}
-              options={SHOWCASE_FILTER_OPTIONS.status}
-            />
-          </Space>
-          <Button type="primary" onClick={openCreate}>
-            新建用户
-          </Button>
-        </Space>
-
-        <Table<User>
-          rowKey="id"
-          size="middle"
-          columns={columns}
-          dataSource={users.users}
-          onChange={onChange}
-          rowSelection={{
-            selectedRowKeys: users.selectedIds,
-            onChange: (keys) => users.replacePageSelection(keys as string[]),
-          }}
-          pagination={{
-            current: users.page,
-            pageSize: users.pageSize,
-            total: users.total,
-            showSizeChanger: false,
-            showTotal: (t) => `共 ${t} 条`,
-            onChange: users.setPage,
-          }}
-        />
-
-        <Modal
-          title={editing ? '编辑用户' : '新建用户'}
-          open={open}
-          onCancel={() => setOpen(false)}
-          onOk={submit}
-          okText="提交"
-          cancelText="取消"
-          destroyOnClose
-        >
-          <Form form={form} layout="vertical" className="mt-2">
-            {USER_FORM_FIELDS.map((field) => (
-              <FormField key={field.key} field={field} />
-            ))}
-          </Form>
-        </Modal>
-      </div>
+      <AntdApp component={false}>
+        <AntDesignShowcaseContent users={users} />
+      </AntdApp>
     </ConfigProvider>
   )
 }
