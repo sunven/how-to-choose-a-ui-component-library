@@ -8,21 +8,22 @@ import { cn } from '@/lib/cn'
 
 export function FrameworkSwitcher({ current }: { current: FrameworkId }) {
   return (
-    <nav className="flex flex-wrap gap-2" aria-label="框架切换">
+    <nav
+      className="inline-flex items-center gap-0.5 rounded-[10px] border border-ink-900/10 bg-ink-900/5 p-0.5 dark:border-night-100/10 dark:bg-night-100/5"
+      aria-label="框架切换"
+    >
       {candidateLibraryCatalog.frameworks.map((framework) => {
         const target = targetLibraryForFramework(framework)
         return (
           <NavLink
             key={framework.id}
             to={target.path}
-            className={() =>
-              cn(
-                'rounded-md border px-3 py-1.5 text-sm font-medium transition-colors',
-                current === framework.id
-                  ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-500 dark:hover:bg-slate-700',
-              )
-            }
+            className={cn(
+              'ui-chooser-focus inline-flex h-7 items-center rounded-lg px-3.5 text-[13px] font-medium transition-colors',
+              current === framework.id
+                ? 'bg-ink-900 text-paper-50 dark:bg-night-100 dark:text-night-950'
+                : 'text-ink-600 hover:text-ink-900 dark:text-night-300 dark:hover:text-night-100',
+            )}
           >
             {framework.name}
           </NavLink>

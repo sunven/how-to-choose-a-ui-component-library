@@ -3,8 +3,8 @@
 @tailwind utilities;
 
 :root {
-  --background: 0 0% 100%;
-  --foreground: 222.2 84% 4.9%;
+  --background: 40 33% 95%;
+  --foreground: 33 17% 10%;
   --card: 0 0% 100%;
   --card-foreground: 222.2 84% 4.9%;
   --primary: 221.2 83.2% 53.3%;
@@ -24,8 +24,8 @@
 }
 
 .dark {
-  --background: 222.2 47% 7%;
-  --foreground: 210 40% 98%;
+  --background: 36 12% 8%;
+  --foreground: 38 37% 90%;
   --card: 222.2 47% 9%;
   --card-foreground: 210 40% 98%;
   --primary: 217.2 91.2% 59.8%;
@@ -47,17 +47,23 @@ body {
   margin: 0;
   min-height: 100vh;
   font-family:
+    'IBM Plex Sans',
     ui-sans-serif,
     system-ui,
     -apple-system,
-    'Segoe UI',
-    Roboto,
-    'Helvetica Neue',
-    Arial,
+    'PingFang SC',
     'Noto Sans SC',
+    'Microsoft YaHei',
     sans-serif;
   background: hsl(var(--background));
   color: hsl(var(--foreground));
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .ui-chooser-focus {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seal focus-visible:ring-offset-2 focus-visible:ring-offset-paper-100 dark:focus-visible:ring-seal-dark dark:focus-visible:ring-offset-night-900;
+  }
 }
 
 /*
@@ -75,16 +81,16 @@ body {
 .ui-chooser-showcase-panel {
   flex: 1 1 0% !important;
   min-width: 0 !important;
-  border-radius: 0.75rem;
-  border: 1px solid #e2e8f0;
-  background: #fff;
+  border-radius: 12px;
+  border: 1px solid rgba(31, 27, 22, 0.1);
+  background: #ffffff;
   padding: 1rem;
-  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  box-shadow: 0 1px 2px 0 rgba(31, 27, 22, 0.05);
 }
 .dark .ui-chooser-showcase-panel {
-  border-color: #334155;
-  background: #0f172a;
-  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.35);
+  border-color: rgba(239, 233, 222, 0.1);
+  background: #191817;
+  box-shadow: none;
 }
 @media (min-width: 640px) {
   .ui-chooser-showcase-panel {
@@ -95,16 +101,16 @@ body {
   flex: 0 0 320px !important;
   width: 320px !important;
   max-width: 320px !important;
-  border-radius: 0.75rem;
-  border: 1px solid #e2e8f0;
-  background: #fff;
-  padding: 1rem;
-  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  border-radius: 12px;
+  border: 1px solid rgba(31, 27, 22, 0.1);
+  background: #fdfbf7;
+  padding: 1.25rem;
+  box-shadow: 0 1px 2px 0 rgba(31, 27, 22, 0.05);
 }
 .dark .ui-chooser-profile-panel {
-  border-color: #334155;
-  background: #0f172a;
-  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.35);
+  border-color: rgba(239, 233, 222, 0.1);
+  background: #1c1a18;
+  box-shadow: none;
 }
 @media (max-width: 767px) {
   .ui-chooser-library-layout {

@@ -98,12 +98,59 @@ export default {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: [
+          'IBM Plex Sans',
+          'ui-sans-serif',
+          'system-ui',
+          '-apple-system',
+          'PingFang SC',
+          'Noto Sans SC',
+          'Microsoft YaHei',
+          'sans-serif',
+        ],
+        mono: ['IBM Plex Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
+      },
       colors: {
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
+        // Shell "specimen catalog" ramp: warm paper + ink for chrome.
+        paper: {
+          0: '#ffffff',
+          50: '#fdfbf7',
+          100: '#f7f4ee',
+          200: '#efe9df',
+        },
+        ink: {
+          300: '#b8ab97',
+          500: '#6f665b',
+          600: '#5e554a',
+          800: '#2e2921',
+          900: '#1f1b16',
+        },
+        night: {
+          950: '#12110f',
+          900: '#171512',
+          800: '#1c1a18',
+          700: '#262421',
+          400: '#8a847a',
+          300: '#aaa398',
+          100: '#efe9de',
+        },
+        seal: {
+          DEFAULT: '#a63c2a',
+          hover: '#8b3223',
+          dark: '#e08a72',
+        },
+        status: {
+          live: '#16a34a',
+          'live-dark': '#4cc38a',
+          warn: '#b45309',
+          'warn-dark': '#d9a441',
+        },
         primary: {
           DEFAULT: 'hsl(var(--primary))',
           foreground: 'hsl(var(--primary-foreground))',

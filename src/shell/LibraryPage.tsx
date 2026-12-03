@@ -1,6 +1,10 @@
 import { Suspense, useEffect } from 'react'
 import { Navigate, useOutletContext } from 'react-router-dom'
-import { type CandidateLibrary, type ResolvedLibraryRoute } from '@/domain/libraries'
+import {
+  candidateLibraryCatalog,
+  type CandidateLibrary,
+  type ResolvedLibraryRoute,
+} from '@/domain/libraries'
 import { rememberLibrary } from '@/domain/frameworkMemory'
 import { resolveShowcase } from '@/showcases/showcaseRegistry'
 import { useLibraryStyleIsolation } from '@/showcases/styleIsolation'
@@ -28,6 +32,10 @@ function LibraryPageBody({ candidate }: { candidate: CandidateLibrary }) {
   }, [candidate])
 
   const Showcase = resolveShowcase(libraryId)
+  const specimens =
+    candidateLibraryCatalog.frameworks.find((item) => item.id === candidate.framework)
+      ?.candidates ?? []
+  const specimenNo = specimens.findIndex((item) => item.id === candidate.id) + 1
 
   // Layout uses dedicated class names (not Tailwind gap/grid utilities) so Bootstrap
   // !important spacing utilities cannot change the showcase vs profile column ratio.
@@ -38,7 +46,7 @@ function LibraryPageBody({ candidate }: { candidate: CandidateLibrary }) {
       <section className="ui-chooser-showcase-panel">
         <Suspense
           fallback={
-            <div className="flex h-48 items-center justify-center text-sm text-slate-500 dark:text-slate-400">
+            <div className="flex h-48 items-center justify-center text-sm text-ink-500 dark:text-night-400">
               加载 {library.name} Showcase…
             </div>
           }
@@ -46,7 +54,7 @@ function LibraryPageBody({ candidate }: { candidate: CandidateLibrary }) {
           <Showcase key={libraryId} />
         </Suspense>
       </section>
-      <LibraryProfileCard library={library} />
+      <LibraryProfileCard library={library} specimenNo={specimenNo} />
     </div>
   )
 }

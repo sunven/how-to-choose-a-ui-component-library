@@ -14,22 +14,31 @@ export function LibrarySwitcher({
 }) {
   return (
     <nav className="flex flex-wrap gap-2" aria-label="组件库切换">
-      {framework.candidates.map((candidate) => (
-        <NavLink
-          key={candidate.id}
-          to={candidate.path}
-          className={() =>
-            cn(
-              'rounded-md border px-3 py-1.5 text-sm font-medium transition-colors',
-              currentLibraryId === candidate.id
-                ? 'border-slate-700 bg-slate-700 text-white dark:border-slate-200 dark:bg-slate-200 dark:text-slate-900'
-                : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-500 dark:hover:bg-slate-700',
-            )
-          }
-        >
-          {candidate.profile.name}
-        </NavLink>
-      ))}
+      {framework.candidates.map((candidate, index) => {
+        const isCurrent = currentLibraryId === candidate.id
+        return (
+          <NavLink
+            key={candidate.id}
+            to={candidate.path}
+            className={cn(
+              'ui-chooser-focus inline-flex h-8 items-center gap-2 rounded-lg border px-3 text-[13px] font-medium transition-colors',
+              isCurrent
+                ? 'border-seal bg-seal text-white'
+                : 'border-ink-900/10 bg-paper-0 text-ink-600 hover:border-ink-900/25 hover:text-ink-900 dark:border-night-100/10 dark:bg-night-800 dark:text-night-300 dark:hover:border-night-100/25 dark:hover:text-night-100',
+            )}
+          >
+            <span
+              className={cn(
+                'font-mono text-[11px] tabular-nums',
+                isCurrent ? 'text-white/70' : 'text-ink-500 dark:text-night-400',
+              )}
+            >
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            {candidate.profile.name}
+          </NavLink>
+        )
+      })}
     </nav>
   )
 }

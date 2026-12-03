@@ -1,3 +1,4 @@
+import { Moon, Sun } from 'lucide-react'
 import { useThemeModeControls } from '@/domain/useThemeMode'
 import { cn } from '@/lib/cn'
 
@@ -10,42 +11,14 @@ export function ThemeToggle() {
       type="button"
       onClick={() => toggle()}
       className={cn(
-        'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border transition-colors',
-        'border-slate-200 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50',
-        'dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-500 dark:hover:bg-slate-700',
+        'ui-chooser-focus inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors',
+        'border-ink-900/10 bg-paper-0 text-ink-500 hover:border-ink-900/25 hover:text-ink-900',
+        'dark:border-night-100/10 dark:bg-night-800 dark:text-night-400 dark:hover:border-night-100/25 dark:hover:text-night-100',
       )}
       aria-label={isDark ? '切换为亮色' : '切换为暗色'}
       title={isDark ? '切换为亮色' : '切换为暗色'}
     >
-      {isDark ? <SunIcon /> : <MoonIcon />}
+      {isDark ? <Sun size={16} strokeWidth={1.5} /> : <Moon size={16} strokeWidth={1.5} />}
     </button>
-  )
-}
-
-function MoonIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M21 14.5A8.5 8.5 0 1 1 9.5 3a7 7 0 0 0 11.5 11.5Z"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
-
-function SunIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.75" />
-      <path
-        d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-      />
-    </svg>
   )
 }

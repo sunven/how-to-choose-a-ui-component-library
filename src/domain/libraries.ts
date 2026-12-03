@@ -54,7 +54,7 @@ const CANDIDATE_DEFINITIONS = [
     bundleSize: '按需引入后中等偏大（企业组件面全）',
     typescript: '一等支持',
     styling: 'CSS-in-JS（antd 5 Design Token）',
-    tagline: '企业级中后台组件体系，默认观感完整、规范。',
+    tagline: '企业级中后台组件体系，默认观感完整、规范',
   },
   {
     id: 'mui',
@@ -70,7 +70,7 @@ const CANDIDATE_DEFINITIONS = [
     bundleSize: 'Material 全量偏大，可按组件引入',
     typescript: '一等支持',
     styling: 'Emotion / CSS 变量 / 可选 Pigment CSS',
-    tagline: 'Material Design 风格，国际项目常见默认选项。',
+    tagline: 'Material Design 风格，国际项目常见默认选项',
   },
   {
     id: 'shadcn',
@@ -86,7 +86,7 @@ const CANDIDATE_DEFINITIONS = [
     bundleSize: '取决于你复制了哪些组件（无统一 runtime 包体积）',
     typescript: '一等支持',
     styling: 'Tailwind CSS + Radix UI 原语',
-    tagline: '不是传统 npm 组件库，而是可拥有、可改的组件代码集。',
+    tagline: '不是传统 npm 组件库，而是可拥有、可改的组件代码集',
   },
   {
     id: 'arco-design',
@@ -102,7 +102,7 @@ const CANDIDATE_DEFINITIONS = [
     bundleSize: '全量偏大，可按需引入',
     typescript: '一等支持',
     styling: 'Less / CSS 变量（可主题定制）',
-    tagline: '国产企业中后台另一套完整默认观感，常与 Ant Design 对照选型。',
+    tagline: '国产企业中后台另一套完整默认观感，常与 Ant Design 对照选型',
   },
   {
     id: 'semi-design',
@@ -118,7 +118,7 @@ const CANDIDATE_DEFINITIONS = [
     bundleSize: '全量偏大，可按需引入',
     typescript: '一等支持',
     styling: 'CSS 变量 + 设计 token（可主题）',
-    tagline: '设计系统感更强的中后台组件库，默认观感完整。',
+    tagline: '设计系统感更强的中后台组件库，默认观感完整',
   },
   {
     id: 'mantine',
@@ -134,7 +134,7 @@ const CANDIDATE_DEFINITIONS = [
     bundleSize: '按包拆分（@mantine/core 等），按需引入可控',
     typescript: '一等支持',
     styling: 'CSS modules / PostCSS（Mantine 样式包）',
-    tagline: '现代 hooks 与 DX 路线，组件完整度高、国际项目常见。',
+    tagline: '现代 hooks 与 DX 路线，组件完整度高、国际项目常见',
   },
   {
     id: 'base-ui',
@@ -150,7 +150,7 @@ const CANDIDATE_DEFINITIONS = [
     bundleSize: '无样式运行时，按所用原语与子路径引入',
     typescript: '一等支持（源码级 TS）',
     styling: 'Unstyled；本站仅保留功能所需的结构 CSS',
-    tagline: 'Headless React 原语库；本站展示不代表官方默认主题。',
+    tagline: 'Headless React 原语库；本站展示不代表官方默认主题',
   },
   {
     id: 'astryx',
@@ -169,7 +169,7 @@ const CANDIDATE_DEFINITIONS = [
     typescript: '一等支持',
     styling: 'StyleX（作者侧）；消费侧仅需预构建 CSS，className 可覆盖',
     tagline:
-      'Meta 开源的完整设计系统（Beta）：主题即 CSS 变量，组件内部开放可组合、面向 Agent 构建。',
+      'Meta 开源的完整设计系统（Beta）：主题即 CSS 变量，组件内部开放可组合、面向 Agent 构建',
   },
   {
     id: 'element-plus',
@@ -185,7 +185,7 @@ const CANDIDATE_DEFINITIONS = [
     bundleSize: '全量偏大，可按需引入',
     typescript: '一等支持',
     styling: 'CSS Variables + SCSS（默认主题可配置）',
-    tagline: 'Vue 生态企业中后台组件库，默认观感完整、文档友好。',
+    tagline: 'Vue 生态企业中后台组件库，默认观感完整、文档友好',
   },
   {
     id: 'naive-ui',
@@ -201,7 +201,7 @@ const CANDIDATE_DEFINITIONS = [
     bundleSize: '按需引入友好，全量中等',
     typescript: '一等支持（源码级 TS）',
     styling: 'CSS 变量 / 主题覆盖（无预处理器强制）',
-    tagline: '现代 Vue 3 DX 路线，类型友好、组件面完整。',
+    tagline: '现代 Vue 3 DX 路线，类型友好、组件面完整',
   },
   {
     id: 'ant-design-vue',
@@ -217,7 +217,7 @@ const CANDIDATE_DEFINITIONS = [
     bundleSize: '全量偏大，可按需引入',
     typescript: '一等支持',
     styling: 'CSS-in-JS / less 主题（随 antdv 版本）',
-    tagline: '与 Ant Design 设计语言对齐的 Vue 企业中后台方案。',
+    tagline: '与 Ant Design 设计语言对齐的 Vue 企业中后台方案',
   },
   {
     id: 'arco-design-vue',
@@ -233,7 +233,7 @@ const CANDIDATE_DEFINITIONS = [
     bundleSize: '全量偏大，可按需引入',
     typescript: '一等支持',
     styling: 'Less / CSS 变量（可主题定制）',
-    tagline: '国产中后台另一套完整默认观感的 Vue 实现。',
+    tagline: '国产中后台另一套完整默认观感的 Vue 实现',
   },
   {
     id: 'vuetify',
@@ -249,7 +249,7 @@ const CANDIDATE_DEFINITIONS = [
     bundleSize: '全量偏大，可按需/树摇引入',
     typescript: '一等支持',
     styling: 'SASS / CSS 变量 + Material 主题',
-    tagline: 'Material Design 风格的 Vue 组件库，国际与中后台项目常见。',
+    tagline: 'Material Design 风格的 Vue 组件库，国际与中后台项目常见',
   },
   {
     id: 'primevue',
@@ -265,7 +265,7 @@ const CANDIDATE_DEFINITIONS = [
     bundleSize: '按组件引入可控，全量偏大',
     typescript: '一等支持',
     styling: '主题预设（Aura 等）/ 可 unstyled',
-    tagline: '组件面完整的 Vue 企业级方案，默认主题观感鲜明。',
+    tagline: '组件面完整的 Vue 企业级方案，默认主题观感鲜明',
   },
   {
     id: 'shadcn-vue',
@@ -281,7 +281,7 @@ const CANDIDATE_DEFINITIONS = [
     bundleSize: '取决于你复制了哪些组件（无统一 runtime 包体积）',
     typescript: '一等支持',
     styling: 'Tailwind CSS + Reka UI 原语',
-    tagline: 'Vue 侧 shadcn 路线：可拥有、可改的组件源码，非传统 npm 全家桶。',
+    tagline: 'Vue 侧 shadcn 路线：可拥有、可改的组件源码，非传统 npm 全家桶',
   },
   {
     id: 'vuestic-ui',
@@ -297,7 +297,7 @@ const CANDIDATE_DEFINITIONS = [
     bundleSize: '全量中等偏大，可按需引入',
     typescript: '一等支持',
     styling: 'CSS 变量主题系统',
-    tagline: '现代 Vue 中后台组件库，默认观感完整、文档友好。',
+    tagline: '现代 Vue 中后台组件库，默认观感完整、文档友好',
   },
   {
     id: 'flowbite-vue',
@@ -313,7 +313,7 @@ const CANDIDATE_DEFINITIONS = [
     bundleSize: '按组件引入，依赖 Tailwind 工具类',
     typescript: '一等支持',
     styling: 'Tailwind CSS（Flowbite 主题）',
-    tagline: 'Tailwind 路线的 Vue 组件库，默认观感偏产品站/后台通用。',
+    tagline: 'Tailwind 路线的 Vue 组件库，默认观感偏产品站/后台通用',
   },
   {
     id: 'quasar',
@@ -329,7 +329,7 @@ const CANDIDATE_DEFINITIONS = [
     bundleSize: '全量偏大；可按组件与插件引入',
     typescript: '一等支持',
     styling: 'Sass / CSS 变量 + Material 风格主题（含官方 Dark）',
-    tagline: '框架级完整度的 Vue 组件库，默认观感偏 Material 中后台。',
+    tagline: '框架级完整度的 Vue 组件库，默认观感偏 Material 中后台',
   },
   {
     id: 'volt-ui',
@@ -345,7 +345,7 @@ const CANDIDATE_DEFINITIONS = [
     bundleSize: '取决于复制的组件；底层依赖 PrimeVue unstyled',
     typescript: '一等支持',
     styling: 'Tailwind CSS + PrimeVue PassThrough（复制进仓库）',
-    tagline: 'PrimeVue 的 shadcn 式粘贴层：Tailwind 默认示例观感，与 styled PrimeVue 分列对比。',
+    tagline: 'PrimeVue 的 shadcn 式粘贴层：Tailwind 默认示例观感，与 styled PrimeVue 分列对比',
   },
   {
     id: 'reka-ui',
@@ -361,7 +361,7 @@ const CANDIDATE_DEFINITIONS = [
     bundleSize: '按原语引入，无统一默认样式体积',
     typescript: '一等支持',
     styling: 'Unstyled；本站 Showcase 使用 Documented Example Skin（非 npm 默认主题）',
-    tagline: 'Headless 原语：本站用文档示例皮展示可交互形态，勿当作官方默认观感。',
+    tagline: 'Headless 原语：本站用文档示例皮展示可交互形态，勿当作官方默认观感',
   },
   {
     id: 'daisyui',
@@ -377,7 +377,7 @@ const CANDIDATE_DEFINITIONS = [
     bundleSize: '随 Tailwind 构建；无独立 React/Vue 运行时包',
     typescript: '不适用（CSS class 体系；TS 由宿主项目决定）',
     styling: 'Tailwind CSS 插件 + 语义组件 class（btn / table / modal 等）',
-    tagline: '与框架无关的 CSS 向组件库：有默认观感，不绑 React/Vue 组件包。',
+    tagline: '与框架无关的 CSS 向组件库：有默认观感，不绑 React/Vue 组件包',
   },
   {
     id: 'bootstrap',
@@ -393,7 +393,7 @@ const CANDIDATE_DEFINITIONS = [
     bundleSize: '全量 CSS+JS 中等；可按需拆 grid/reboot 或 tree-shake ESM',
     typescript: '官方类型（@types/bootstrap）；TS 由宿主项目决定',
     styling: '全局 CSS 工具/组件 class + 可选官方 JS（Modal 等）',
-    tagline: '经典全家桶：默认可对比观感完整，不绑 React/Vue 组件包。',
+    tagline: '经典全家桶：默认可对比观感完整，不绑 React/Vue 组件包',
   },
   {
     id: 'bulma',
@@ -409,7 +409,7 @@ const CANDIDATE_DEFINITIONS = [
     bundleSize: '单 CSS 包中等；无 JS 运行时',
     typescript: '不适用（CSS class 体系；TS 由宿主项目决定）',
     styling: '纯 CSS 组件 class（button / table / modal 等），无预处理器强制',
-    tagline: '纯 CSS 向组件层：有默认观感，交互用原生 HTML/轻量逻辑补齐。',
+    tagline: '纯 CSS 向组件层：有默认观感，交互用原生 HTML/轻量逻辑补齐',
   },
 ] as const satisfies readonly CandidateDefinition[]
 
