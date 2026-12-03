@@ -3,6 +3,7 @@ import { formatStars, useGitHubStars } from '@/features/profile/useGitHubStars'
 
 export function LibraryProfileCard({ library }: { library: LibraryProfile }) {
   const { state, retry } = useGitHubStars(library.githubRepo, library.starsSnapshot)
+  const snapshotDate = library.snapshotDate ?? LIBRARY_PROFILE_SNAPSHOT_DATE
 
   return (
     <aside className="ui-chooser-profile-panel">
@@ -55,7 +56,7 @@ export function LibraryProfileCard({ library }: { library: LibraryProfile }) {
             )}
             {state.status === 'error' && (
               <span className="ml-2 text-xs text-amber-600 dark:text-amber-400">
-                快照 · {LIBRARY_PROFILE_SNAPSHOT_DATE}
+                快照 · {snapshotDate}
               </span>
             )}
             {state.status === 'error' && (
@@ -77,7 +78,7 @@ export function LibraryProfileCard({ library }: { library: LibraryProfile }) {
       </dl>
 
       <p className="mt-4 border-t border-slate-200 pt-3 text-xs leading-5 text-slate-500 dark:border-slate-700 dark:text-slate-400">
-        数据口径：GitHub stars 运行时获取，失败时使用 {LIBRARY_PROFILE_SNAPSHOT_DATE}
+        数据口径：GitHub stars 运行时获取，失败时使用 {snapshotDate}
         快照；其余字段为同日静态摘要。体积与生态描述非本站实测或评级，请通过上方官方文档与
         GitHub 核对最新信息。
       </p>

@@ -2,11 +2,16 @@ import { useEffect, useRef, useState } from 'react'
 import type { ThemeMode } from '@/domain/themeMode'
 import { useThemeMode } from '@/domain/useThemeMode'
 
-export type DisposeVueShowcase = () => void
+export interface VueShowcaseController {
+  dispose(): void
+  /** Apply a Theme Mode change without remounting the app. */
+  applyMode?(mode: ThemeMode): void
+}
+
 export type MountVueShowcase = (
   element: HTMLElement,
   mode: ThemeMode,
-) => DisposeVueShowcase
+) => VueShowcaseController
 export type VueShowcaseLoader = () => Promise<MountVueShowcase>
 
 interface VueIslandHostProps {
@@ -21,38 +26,59 @@ export function VueIslandHost({
   load,
 }: VueIslandHostProps) {
   const hostRef = useRef<HTMLDivElement>(null)
+  const controllerRef = useRef<VueShowcaseController | null>(null)
+  const modeRef = useRef<ThemeMode>('light')
+  const errorRef = useRef<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  const [retryToken, setRetryToken] = useState(0)
   const mode = useThemeMode()
+
+  useEffect(() => {
+    modeRef.current = mode
+
+    // A failed chunk load is retried on a Theme Mode change (same as before).
+    if (errorRef.current !== null) {
+      setRetryToken((token) => token + 1)
+      return
+    }
+    controllerRef.current?.applyMode?.(mode)
+  }, [mode])
 
   useEffect(() => {
     const element = hostRef.current
     setError(null)
+    errorRef.current = null
     setLoading(true)
     if (!element) return
 
     let disposed = false
-    let disposeShowcase: DisposeVueShowcase | undefined
+    let controller: VueShowcaseController | undefined
 
     void load()
       .then((mount) => {
         if (disposed) return
-        disposeShowcase = mount(element, mode)
+        controller = mount(element, modeRef.current)
+        controllerRef.current = controller
         setLoading(false)
       })
       .catch((reason: unknown) => {
         if (!disposed) {
+          const message =
+            reason instanceof Error ? reason.message : '加载失败'
+          errorRef.current = message
           setLoading(false)
-          setError(reason instanceof Error ? reason.message : '加载失败')
+          setError(message)
         }
       })
 
     return () => {
       disposed = true
-      disposeShowcase?.()
+      controller?.dispose()
+      controllerRef.current = null
       element.replaceChildren()
     }
-  }, [load, mode])
+  }, [load, retryToken])
 
   return (
     <>

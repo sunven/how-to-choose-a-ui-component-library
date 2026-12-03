@@ -54,6 +54,9 @@ export const mountQuasarShowcase = createVueShowcase({
     // Official Dark plugin maps Theme Mode (also sets body--dark / body--light)
     Dark.set(mode === 'dark')
   },
+  applyMode: (mode) => {
+    Dark.set(mode === 'dark')
+  },
   cleanup: cleanupQuasarBodyClasses,
 })
 

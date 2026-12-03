@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, h, reactive, ref } from 'vue'
+import { computed, h, ref } from 'vue'
 import {
   NButton,
   NDataTable,
@@ -25,17 +25,13 @@ import {
   USER_TABLE_COLUMNS,
   fieldFormRules,
 } from '@/domain/showcaseSpec'
-import {
-  ROLE_LABELS,
-  STATUS_LABELS,
-  emptyUserInput,
-  type User,
-  type UserInput,
-} from '@/domain/user'
+import { ROLE_LABELS, STATUS_LABELS, type User } from '@/domain/user'
 import { toHireDateSort } from '../vue-shared/hireDateSort'
 import { useShowcaseUsers } from '../vue-shared/useShowcaseUsers'
+import { useUserEditor } from '../vue-shared/useUserEditor'
 
 const message = useMessage()
+const showcaseUsers = useShowcaseUsers()
 const {
   keyword,
   roleFilter,
@@ -47,15 +43,18 @@ const {
   total,
   users,
   setHireDateSort,
-  createUser,
-  updateUser,
   deleteUser,
-} = useShowcaseUsers()
+} = showcaseUsers
+const {
+  open: dialogOpen,
+  editing,
+  form,
+  openCreate,
+  openEdit,
+  save,
+} = useUserEditor(showcaseUsers)
 
-const dialogOpen = ref(false)
-const editing = ref<User | null>(null)
 const formRef = ref<FormInst | null>(null)
-const form = reactive<UserInput>(emptyUserInput())
 
 const rules: FormRules = Object.fromEntries(
   USER_FORM_FIELDS.flatMap((field) => {
@@ -141,41 +140,17 @@ const columns = computed<DataTableColumns<User>>(() => {
   return result
 })
 
-function openCreate() {
-  editing.value = null
-  Object.assign(form, emptyUserInput())
-  dialogOpen.value = true
-}
-
-function openEdit(user: User) {
-  editing.value = user
-  Object.assign(form, {
-    name: user.name,
-    email: user.email,
-    role: user.role,
-    status: user.status,
-    hireDate: user.hireDate,
-    remark: user.remark,
-  })
-  dialogOpen.value = true
-}
-
-async function submit() {
-  await formRef.value?.validate()
-  const input: UserInput = {
-    name: form.name.trim(),
-    email: form.email.trim(),
-    role: form.role,
-    status: form.status,
-    hireDate: form.hireDate ? String(form.hireDate).slice(0, 10) : '',
-    remark: (form.remark ?? '').trim(),
+/** false keeps the NModal (positive-click) open on failed validation. */
+async function submit(): Promise<boolean> {
+  try {
+    await formRef.value?.validate()
+  } catch {
+    return false
   }
-  const result = editing.value
-    ? updateUser(editing.value.id, input)
-    : createUser(input)
+  const result = save()
   if (!result.ok) {
     message.error(Object.values(result.errors).find(Boolean) ?? '请检查表单')
-    return
+    return false
   }
 
   if (editing.value) {
@@ -184,6 +159,7 @@ async function submit() {
     message.success('已创建用户')
   }
   dialogOpen.value = false
+  return true
 }
 
 function confirmDelete(user: User) {
@@ -246,13 +222,7 @@ function confirmDelete(user: User) {
       :title="editing ? '编辑用户' : '新建用户'"
       positive-text="提交"
       negative-text="取消"
-      @positive-click="
-        () =>
-          submit().then(
-            () => true,
-            () => false,
-          )
-      "
+      @positive-click="submit"
     >
       <NForm ref="formRef" :model="form" :rules="rules" label-placement="top">
         <NFormItem

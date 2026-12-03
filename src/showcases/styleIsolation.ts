@@ -1,27 +1,35 @@
 /**
- * L1 style isolation — time-based single-mount CSS lifecycle.
+ * L1 style isolation — one owner per stylesheet.
  *
- * While a library is active, track global stylesheets Vite (or the library)
- * injects into <head>. On leave: cache their content and remove them from the
- * DOM so the next library / shell is not polluted. On return: re-apply the
- * cache (ESM CSS side-effects only run once).
+ * While a library is active, Vite (or the library) injects global stylesheets
+ * into <head>. On leave we cache the library's own sheets and remove them, so
+ * the next library / shell is not polluted. On return we re-apply the cache
+ * (ESM CSS side-effects only run once).
  *
  * CSS-in-JS runtimes (Emotion, antd cssinjs, css-render, …) are left alone —
  * their JS cache owns inject/remove; tearing out those nodes breaks remount.
  *
- * ## Route-switch race (fixed)
+ * ## Ownership rules
  *
- * React.lazy injects CSS during *render*, but effect cleanups run *after*
- * paint. The previous library's MutationObserver can therefore claim the next
- * library's newly injected `<style>`/`<link>`, tag them as the old library,
- * and delete them on cleanup — while Vite will not re-run the CSS side-effect.
- * Symptom: ant-design → semi-design looks unstyled; hard refresh of semi is fine.
+ * A node belongs to exactly one library for its whole life:
+ * 1. Nodes created by `injectLibraryStyle` carry their library tag up front.
+ * 2. Vite-injected nodes are claimed (tagged + owned by an activation) once.
+ * 3. An activation never adopts a node tagged for another library, and never
+ *    takes over a node another activation already owns.
  *
- * Fix:
- * 1. **Activation id** ownership so a newer activate can steal nodes.
- * 2. **Deferred removal** (microtask): only remove a node if it is still owned
- *    by the disposing activation — giving the next activate a chance to steal.
- * 3. `useLayoutEffect` so steal happens before paint.
+ * ## Route-switch race
+ *
+ * React.lazy injects CSS during *render*, but effect cleanups may run later
+ * (transition navigations keep the old library mounted while the next one
+ * loads). Without a guard, the old library's MutationObserver would claim the
+ * incoming library's stylesheet and delete it on leave — Vite will not inject
+ * it again, so the incoming library renders unstyled.
+ *
+ * Fix: React render already knows the incoming library, so the style module is
+ * told which library is rendering (`noteLibraryRender`). Stylesheets that
+ * appear while a *different* library is rendering are tagged for that incoming
+ * library and never claimed by the outgoing one. Cleanup is synchronous, so an
+ * incoming activation never sees the outgoing library's nodes.
  */
 
 import { useLayoutEffect } from 'react'
@@ -41,8 +49,20 @@ let nextActivationId = 1
 /** Styles present after shell CSS load; never owned by a showcase library. */
 let shellBaseline: Set<Element> | null = null
 
+/**
+ * Library whose page React is currently rendering. Updated before commit so
+ * stylesheets injected during a lazy chunk load are attributed to the incoming
+ * library, not to the one still on screen.
+ */
+let renderingLibraryId: LibraryId | null = null
+
 export function captureShellStyleBaseline() {
   shellBaseline = new Set(listHeadStylesheets())
+}
+
+/** Must run during render, before the commit that may inject library CSS. */
+export function noteLibraryRender(libraryId: LibraryId): void {
+  renderingLibraryId = libraryId
 }
 
 function listHeadStylesheets(): Element[] {
@@ -142,8 +162,18 @@ export function activateLibraryStyles(libraryId: LibraryId): () => void {
   const claim = (node: Node) => {
     if (!isStylesheetNode(node) || !shouldManage(node)) return
     if (shellBaseline?.has(node)) return
-    // Steal ownership from a previous activation if it mis-claimed during the
-    // render→effect gap (see file header). Incoming activation always wins.
+
+    const tag = node.getAttribute('data-showcase-lib')
+    if (tag !== null && tag !== libraryId) return
+    if (styleActivation.has(node)) return
+    if (renderingLibraryId !== null && renderingLibraryId !== libraryId) {
+      // Appeared while another library was rendering (its lazy chunk resolving
+      // during a route transition): it belongs to that library. Tag it now so
+      // the outgoing activation cannot take it later.
+      node.setAttribute('data-showcase-lib', renderingLibraryId)
+      return
+    }
+
     assignOwner(node, libraryId, activationId)
     claimed.add(node)
   }
@@ -165,45 +195,40 @@ export function activateLibraryStyles(libraryId: LibraryId): () => void {
   return () => {
     observer.disconnect()
 
-    // Snapshot candidates now; remove only if still owned by *this activation*
-    // after a microtask (next library / StrictMode remount can steal first).
     const candidates = new Set(claimed)
     document
       .querySelectorAll(`[data-showcase-lib="${libraryId}"]`)
       .forEach((el) => candidates.add(el))
     claimed.clear()
 
-    queueMicrotask(() => {
-      const items: CachedStyle[] = []
-      const seen = new Set<string>()
+    const items: CachedStyle[] = []
+    const seen = new Set<string>()
 
-      const take = (el: Element) => {
-        if (styleActivation.get(el) !== activationId) return
-        const serialized = serialize(el)
-        if (serialized) {
-          const key = cacheKey(serialized)
-          if (!seen.has(key)) {
-            seen.add(key)
-            items.push(serialized)
-          }
+    for (const el of candidates) {
+      if (!el.isConnected) continue
+      if (styleActivation.get(el) !== activationId) continue
+      const serialized = serialize(el)
+      if (serialized) {
+        const key = cacheKey(serialized)
+        if (!seen.has(key)) {
+          seen.add(key)
+          items.push(serialized)
         }
-        styleActivation.delete(el)
-        el.remove()
       }
+      styleActivation.delete(el)
+      el.remove()
+    }
 
-      for (const el of candidates) {
-        if (el.isConnected) take(el)
-      }
-
-      if (items.length > 0) {
-        styleCache.set(libraryId, items)
-      }
-    })
+    if (items.length > 0) {
+      styleCache.set(libraryId, items)
+    }
   }
 }
 
 /** Hook: bind L1 style lifecycle to the active library route. */
 export function useLibraryStyleIsolation(libraryId: LibraryId) {
-  // layout: steal ownership before paint so route switches don't flash unstyled
+  // Render-time marker: the incoming library is known before commit, so styles
+  // injected while its chunk loads are not credited to the outgoing library.
+  noteLibraryRender(libraryId)
   useLayoutEffect(() => activateLibraryStyles(libraryId), [libraryId])
 }

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from 'react'
+import { useLayoutEffect } from 'react'
 // @scope-wrapped official CSS (?raw skips Vite PostCSS/Tailwind which hung builds).
 // Scoped under .showcase-bulma so utilities do not rewrite App Shell layout.
 // daisyUI uses dy- prefix so class names no longer collide with Bulma.
@@ -9,18 +9,11 @@ import {
   SHOWCASE_FILTER_OPTIONS,
   USER_FORM_FIELDS,
   USER_TABLE_COLUMNS,
-  withUserFieldValue,
   type UserFieldKey,
 } from '@/domain/showcaseSpec'
-import {
-  ROLE_LABELS,
-  STATUS_LABELS,
-  emptyUserInput,
-  type User,
-  type UserFormErrors,
-  type UserInput,
-} from '@/domain/user'
+import { ROLE_LABELS, STATUS_LABELS, type User } from '@/domain/user'
 import { useThemeMode } from '@/domain/useThemeMode'
+import { useUserEditor } from '@/domain/useUserEditor'
 import {
   librarySurfaces,
   surfaceThemeAttributes,
@@ -55,52 +48,22 @@ function renderCell(user: User, key: UserFieldKey) {
  */
 export function BulmaShowcase({ users }: ShowcaseProps) {
   const mode = useThemeMode()
-  const [open, setOpen] = useState(false)
-  const [editing, setEditing] = useState<User | null>(null)
-  const [form, setForm] = useState<UserInput>(emptyUserInput())
-  const [errors, setErrors] = useState<UserFormErrors>({})
+  const {
+    open,
+    editing,
+    draft,
+    errors,
+    openCreate,
+    openEdit,
+    close,
+    setField,
+    save,
+  } = useUserEditor(users)
 
   useLayoutEffect(() => injectLibraryStyle('bulma', bulmaCss), [])
 
-  const openCreate = () => {
-    setEditing(null)
-    setForm(emptyUserInput())
-    setErrors({})
-    setOpen(true)
-  }
-
-  const openEdit = (user: User) => {
-    setEditing(user)
-    setForm({
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      status: user.status,
-      hireDate: user.hireDate,
-      remark: user.remark,
-    })
-    setErrors({})
-    setOpen(true)
-  }
-
-  const closeModal = () => setOpen(false)
-
   const submit = () => {
-    const input: UserInput = {
-      ...form,
-      name: form.name.trim(),
-      email: form.email.trim(),
-      remark: form.remark.trim(),
-    }
-    const result = editing
-      ? users.updateUser(editing.id, input)
-      : users.createUser(input)
-    if (!result.ok) {
-      setErrors(result.errors)
-      return
-    }
-    setErrors({})
-    setOpen(false)
+    if (save().ok) close()
   }
 
   const allPageSelected =
@@ -284,7 +247,7 @@ export function BulmaShowcase({ users }: ShowcaseProps) {
       </div>
 
       <div className={`modal${open ? ' is-active' : ''}`} aria-labelledby="bulma-modal-title">
-        <div className="modal-background" onClick={closeModal} role="presentation" />
+        <div className="modal-background" onClick={close} role="presentation" />
         <div className="modal-card" style={{ width: '100%', maxWidth: 32 * 16 }}>
           <header className="modal-card-head">
             <p className="modal-card-title" id="bulma-modal-title">
@@ -294,7 +257,7 @@ export function BulmaShowcase({ users }: ShowcaseProps) {
               type="button"
               className="delete"
               aria-label="关闭"
-              onClick={closeModal}
+              onClick={close}
             />
           </header>
           <section className="modal-card-body">
@@ -312,15 +275,9 @@ export function BulmaShowcase({ users }: ShowcaseProps) {
                     <label className="checkbox">
                       <input
                         type="checkbox"
-                        checked={form.status === 'active'}
+                        checked={draft.status === 'active'}
                         onChange={(e) =>
-                          setForm((current) =>
-                            withUserFieldValue(
-                              current,
-                              'status',
-                              e.target.checked ? 'active' : 'disabled',
-                            ),
-                          )
+                          setField('status', e.target.checked ? 'active' : 'disabled')
                         }
                         aria-label={field.label}
                       />
@@ -346,12 +303,8 @@ export function BulmaShowcase({ users }: ShowcaseProps) {
                       >
                         <select
                           id={`bulma-${field.key}`}
-                          value={form[field.key]}
-                          onChange={(e) =>
-                            setForm((current) =>
-                              withUserFieldValue(current, field.key, e.target.value),
-                            )
-                          }
+                          value={draft[field.key]}
+                          onChange={(e) => setField(field.key, e.target.value)}
                         >
                           {field.options?.map((option) => (
                             <option key={option.value} value={option.value}>
@@ -366,12 +319,8 @@ export function BulmaShowcase({ users }: ShowcaseProps) {
                         className={`textarea is-small${errors[field.key] ? ' is-danger' : ''}`}
                         rows={3}
                         placeholder={field.placeholder}
-                        value={form[field.key]}
-                        onChange={(e) =>
-                          setForm((current) =>
-                            withUserFieldValue(current, field.key, e.target.value),
-                          )
-                        }
+                        value={draft[field.key]}
+                        onChange={(e) => setField(field.key, e.target.value)}
                       />
                     ) : (
                       <input
@@ -385,12 +334,8 @@ export function BulmaShowcase({ users }: ShowcaseProps) {
                         }
                         className={`input is-small${errors[field.key] ? ' is-danger' : ''}`}
                         placeholder={field.placeholder}
-                        value={form[field.key]}
-                        onChange={(e) =>
-                          setForm((current) =>
-                            withUserFieldValue(current, field.key, e.target.value),
-                          )
-                        }
+                        value={draft[field.key]}
+                        onChange={(e) => setField(field.key, e.target.value)}
                       />
                     )}
                   </div>
@@ -402,7 +347,7 @@ export function BulmaShowcase({ users }: ShowcaseProps) {
             )}
           </section>
           <footer className="modal-card-foot is-justify-content-flex-end" style={{ gap: '0.5rem' }}>
-            <button type="button" className="button is-small" onClick={closeModal}>
+            <button type="button" className="button is-small" onClick={close}>
               取消
             </button>
             <button type="button" className="button is-primary is-small" onClick={submit}>

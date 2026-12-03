@@ -47,12 +47,13 @@ test('disposer unmounts Quasar and removes its body theme classes', () => {
   const element = document.createElement('div')
   document.body.appendChild(element)
 
-  const dispose = mountQuasarShowcase(element, 'dark')
+  const controller = mountQuasarShowcase(element, 'dark')
   document.body.classList.add('body--dark', 'body--light')
 
-  expect(dispose).toBeTypeOf('function')
+  expect(controller.dispose).toBeTypeOf('function')
+  expect(controller.applyMode).toBeTypeOf('function')
   expect(element.childElementCount).toBeGreaterThan(0)
-  dispose()
+  controller.dispose()
 
   expect(element.childElementCount).toBe(0)
   expect(document.body.classList.contains('body--dark')).toBe(false)

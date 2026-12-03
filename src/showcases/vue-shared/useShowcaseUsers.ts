@@ -65,3 +65,5 @@ export function useShowcaseUsers(store: ShowcaseUserStore = userStore) {
     ...pickScenarioActions(scenario),
   }
 }
+
+export type ShowcaseUsers = ReturnType<typeof useShowcaseUsers>

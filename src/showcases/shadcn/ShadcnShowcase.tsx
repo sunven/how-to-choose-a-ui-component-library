@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import {
   HIRE_DATE_SORT_LABELS,
   SHOWCASE_FILTERS,
@@ -6,17 +5,10 @@ import {
   USER_FIELD_BY_KEY,
   USER_FORM_FIELDS,
   USER_TABLE_COLUMNS,
-  withUserFieldValue,
   type UserFieldKey,
 } from '@/domain/showcaseSpec'
-import {
-  ROLE_LABELS,
-  STATUS_LABELS,
-  emptyUserInput,
-  type User,
-  type UserFormErrors,
-  type UserInput,
-} from '@/domain/user'
+import { ROLE_LABELS, STATUS_LABELS, type User } from '@/domain/user'
+import { useUserEditor } from '@/domain/useUserEditor'
 import type { ShowcaseProps } from '../types'
 import { Button } from './ui/button'
 import { Checkbox } from './ui/checkbox'
@@ -61,48 +53,20 @@ function renderCell(user: User, key: UserFieldKey) {
 }
 
 export function ShadcnShowcase({ users }: ShowcaseProps) {
-  const [open, setOpen] = useState(false)
-  const [editing, setEditing] = useState<User | null>(null)
-  const [form, setForm] = useState<UserInput>(emptyUserInput())
-  const [errors, setErrors] = useState<UserFormErrors>({})
-
-  const openCreate = () => {
-    setEditing(null)
-    setForm(emptyUserInput())
-    setErrors({})
-    setOpen(true)
-  }
-
-  const openEdit = (user: User) => {
-    setEditing(user)
-    setForm({
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      status: user.status,
-      hireDate: user.hireDate,
-      remark: user.remark,
-    })
-    setErrors({})
-    setOpen(true)
-  }
+  const {
+    open,
+    editing,
+    draft,
+    errors,
+    openCreate,
+    openEdit,
+    close,
+    setField,
+    save,
+  } = useUserEditor(users)
 
   const submit = () => {
-    const input: UserInput = {
-      ...form,
-      name: form.name.trim(),
-      email: form.email.trim(),
-      remark: form.remark.trim(),
-    }
-    const result = editing
-      ? users.updateUser(editing.id, input)
-      : users.createUser(input)
-    if (!result.ok) {
-      setErrors(result.errors)
-      return
-    }
-    setErrors({})
-    setOpen(false)
+    if (save().ok) close()
   }
 
   const allPageSelected =
@@ -256,7 +220,7 @@ export function ShadcnShowcase({ users }: ShowcaseProps) {
         </div>
       </div>
 
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog open={open} onOpenChange={(next) => { if (!next) close() }}>
         <DialogContent className="showcase-shadcn sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>{editing ? '编辑用户' : '新建用户'}</DialogTitle>
@@ -269,19 +233,13 @@ export function ShadcnShowcase({ users }: ShowcaseProps) {
                     <Label htmlFor="shadcn-status">
                       {field.label}
                       {field.rules.required ? ' *' : ''}：
-                      {STATUS_LABELS[form.status]}
+                      {STATUS_LABELS[draft.status]}
                     </Label>
                     <Switch
                       id="shadcn-status"
-                      checked={form.status === 'active'}
+                      checked={draft.status === 'active'}
                       onCheckedChange={(checked) =>
-                        setForm((current) =>
-                          withUserFieldValue(
-                            current,
-                            'status',
-                            checked ? 'active' : 'disabled',
-                          ),
-                        )
+                        setField('status', checked ? 'active' : 'disabled')
                       }
                     />
                   </div>
@@ -297,12 +255,8 @@ export function ShadcnShowcase({ users }: ShowcaseProps) {
                   </Label>
                   {field.control === 'select' ? (
                     <Select
-                      value={form[field.key]}
-                      onValueChange={(value) =>
-                        setForm((current) =>
-                          withUserFieldValue(current, field.key, value),
-                        )
-                      }
+                      value={draft[field.key]}
+                      onValueChange={(value) => setField(field.key, value)}
                     >
                       <SelectTrigger id={`shadcn-${field.key}`}>
                         <SelectValue placeholder={field.placeholder} />
@@ -319,15 +273,9 @@ export function ShadcnShowcase({ users }: ShowcaseProps) {
                     <Textarea
                       id={`shadcn-${field.key}`}
                       placeholder={field.placeholder}
-                      value={form[field.key]}
+                      value={draft[field.key]}
                       onChange={(e) =>
-                        setForm((current) =>
-                          withUserFieldValue(
-                            current,
-                            field.key,
-                            e.target.value,
-                          ),
-                        )
+                        setField(field.key, e.target.value)
                       }
                     />
                   ) : (
@@ -341,15 +289,9 @@ export function ShadcnShowcase({ users }: ShowcaseProps) {
                             : 'text'
                       }
                       placeholder={field.placeholder}
-                      value={form[field.key]}
+                      value={draft[field.key]}
                       onChange={(e) =>
-                        setForm((current) =>
-                          withUserFieldValue(
-                            current,
-                            field.key,
-                            e.target.value,
-                          ),
-                        )
+                        setField(field.key, e.target.value)
                       }
                     />
                   )}
@@ -363,7 +305,7 @@ export function ShadcnShowcase({ users }: ShowcaseProps) {
             )}
           </div>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+            <Button type="button" variant="outline" onClick={close}>
               取消
             </Button>
             <Button type="button" onClick={submit}>

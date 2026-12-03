@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, ref } from 'vue'
 import {
   SHOWCASE_FILTERS,
   SHOWCASE_FILTER_OPTIONS,
@@ -11,14 +11,14 @@ import {
   EMAIL_RE,
   ROLE_LABELS,
   STATUS_LABELS,
-  emptyUserInput,
   type User,
-  type UserInput,
   type UserRole,
   type UserStatus,
 } from '@/domain/user'
 import { useShowcaseUsers } from '../vue-shared/useShowcaseUsers'
+import { useUserEditor } from '../vue-shared/useUserEditor'
 
+const showcaseUsers = useShowcaseUsers()
 const {
   keyword,
   roleFilter,
@@ -30,16 +30,19 @@ const {
   total,
   users,
   setHireDateSort,
-  createUser,
-  updateUser,
   deleteUser,
-} = useShowcaseUsers()
+} = showcaseUsers
+const {
+  open: dialogOpen,
+  editing,
+  form,
+  openCreate,
+  openEdit,
+  save,
+} = useUserEditor(showcaseUsers)
 
-const dialogOpen = ref(false)
 const deleteTarget = ref<User | null>(null)
-const editing = ref<User | null>(null)
 const formRef = ref<{ validate: () => Promise<{ valid: boolean }> } | null>(null)
-const form = reactive<UserInput>(emptyUserInput())
 const snackbar = ref(false)
 const snackbarText = ref('')
 
@@ -64,11 +67,10 @@ const headers = [
 function fieldRules(field: UserFieldSpec) {
   const rules: ((value: unknown) => true | string)[] = []
   if (field.rules.required) {
-    rules.push(
-      (value) =>
-        (typeof value === 'string' ? value.trim() : value) ||
-        field.rules.required ||
-        true,
+    rules.push((value) =>
+      (typeof value === 'string' ? value.trim() : value)
+        ? true
+        : field.rules.required,
     )
   }
   if (field.rules.email) {
@@ -94,39 +96,10 @@ function showMessage(text: string) {
   snackbar.value = true
 }
 
-function openCreate() {
-  editing.value = null
-  Object.assign(form, emptyUserInput())
-  dialogOpen.value = true
-}
-
-function openEdit(user: User) {
-  editing.value = user
-  Object.assign(form, {
-    name: user.name,
-    email: user.email,
-    role: user.role,
-    status: user.status,
-    hireDate: user.hireDate,
-    remark: user.remark,
-  })
-  dialogOpen.value = true
-}
-
 async function submit() {
   const formResult = await formRef.value?.validate()
   if (!formResult?.valid) return
-  const input: UserInput = {
-    name: form.name.trim(),
-    email: form.email.trim(),
-    role: form.role,
-    status: form.status,
-    hireDate: form.hireDate ? String(form.hireDate).slice(0, 10) : '',
-    remark: (form.remark ?? '').trim(),
-  }
-  const saveResult = editing.value
-    ? updateUser(editing.value.id, input)
-    : createUser(input)
+  const saveResult = save()
   if (!saveResult.ok) {
     showMessage(Object.values(saveResult.errors).find(Boolean) ?? '请检查表单')
     return

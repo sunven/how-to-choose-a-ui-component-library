@@ -1,4 +1,4 @@
-import { useState } from 'react'
+
 import {
   Badge,
   Button,
@@ -27,18 +27,11 @@ import {
   USER_FIELD_BY_KEY,
   USER_FORM_FIELDS,
   USER_TABLE_COLUMNS,
-  withUserFieldValue,
   type UserFieldKey,
 } from '@/domain/showcaseSpec'
-import {
-  ROLE_LABELS,
-  STATUS_LABELS,
-  emptyUserInput,
-  type User,
-  type UserFormErrors,
-  type UserInput,
-} from '@/domain/user'
+import { ROLE_LABELS, STATUS_LABELS, type User } from '@/domain/user'
 import { useThemeMode } from '@/domain/useThemeMode'
+import { useUserEditor } from '@/domain/useUserEditor'
 import type { ShowcaseProps } from '../types'
 
 dayjs.locale('zh-cn')
@@ -69,48 +62,20 @@ function renderCell(user: User, key: UserFieldKey) {
 
 export function MantineShowcase({ users }: ShowcaseProps) {
   const mode = useThemeMode()
-  const [open, setOpen] = useState(false)
-  const [editing, setEditing] = useState<User | null>(null)
-  const [form, setForm] = useState<UserInput>(emptyUserInput())
-  const [errors, setErrors] = useState<UserFormErrors>({})
-
-  const openCreate = () => {
-    setEditing(null)
-    setForm(emptyUserInput())
-    setErrors({})
-    setOpen(true)
-  }
-
-  const openEdit = (user: User) => {
-    setEditing(user)
-    setForm({
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      status: user.status,
-      hireDate: user.hireDate,
-      remark: user.remark,
-    })
-    setErrors({})
-    setOpen(true)
-  }
+  const {
+    open,
+    editing,
+    draft,
+    errors,
+    openCreate,
+    openEdit,
+    close,
+    setField,
+    save,
+  } = useUserEditor(users)
 
   const submit = () => {
-    const input: UserInput = {
-      ...form,
-      name: form.name.trim(),
-      email: form.email.trim(),
-      remark: form.remark.trim(),
-    }
-    const result = editing
-      ? users.updateUser(editing.id, input)
-      : users.createUser(input)
-    if (!result.ok) {
-      setErrors(result.errors)
-      return
-    }
-    setErrors({})
-    setOpen(false)
+    if (save().ok) close()
   }
 
   const allPageSelected =
@@ -234,7 +199,7 @@ export function MantineShowcase({ users }: ShowcaseProps) {
 
           <Modal
             opened={open}
-            onClose={() => setOpen(false)}
+            onClose={close}
             title={editing ? '编辑用户' : '新建用户'}
             centered
           >
@@ -246,13 +211,9 @@ export function MantineShowcase({ users }: ShowcaseProps) {
                       key={field.key}
                       label={field.label}
                       required={Boolean(field.rules.required)}
-                      value={form.role}
+                      value={draft.role}
                       error={errors.role}
-                      onChange={(value) =>
-                        setForm((current) =>
-                          withUserFieldValue(current, 'role', value ?? 'viewer'),
-                        )
-                      }
+                      onChange={(value) => setField('role', value ?? 'viewer')}
                       data={field.options?.map((option) => ({
                         value: option.value,
                         label: option.label,
@@ -265,15 +226,12 @@ export function MantineShowcase({ users }: ShowcaseProps) {
                   return (
                     <div key={field.key}>
                       <Switch
-                        label={`${field.label}${field.rules.required ? ' *' : ''}：${STATUS_LABELS[form.status]}`}
-                        checked={form.status === 'active'}
+                        label={`${field.label}${field.rules.required ? ' *' : ''}：${STATUS_LABELS[draft.status]}`}
+                        checked={draft.status === 'active'}
                         onChange={(e) =>
-                          setForm((current) =>
-                            withUserFieldValue(
-                              current,
-                              'status',
-                              e.currentTarget.checked ? 'active' : 'disabled',
-                            ),
+                          setField(
+                            'status',
+                            e.currentTarget.checked ? 'active' : 'disabled',
                           )
                         }
                       />
@@ -293,14 +251,11 @@ export function MantineShowcase({ users }: ShowcaseProps) {
                       label={field.label}
                       valueFormat="YYYY-MM-DD"
                       placeholder={field.placeholder}
-                      value={form.hireDate ? dayjs(form.hireDate).toDate() : null}
+                      value={draft.hireDate ? dayjs(draft.hireDate).toDate() : null}
                       onChange={(value) =>
-                        setForm((current) =>
-                          withUserFieldValue(
-                            current,
-                            'hireDate',
-                            value ? dayjs(value).format('YYYY-MM-DD') : '',
-                          ),
+                        setField(
+                          'hireDate',
+                          value ? dayjs(value).format('YYYY-MM-DD') : '',
                         )
                       }
                     />
@@ -314,17 +269,9 @@ export function MantineShowcase({ users }: ShowcaseProps) {
                       label={field.label}
                       minRows={3}
                       placeholder={field.placeholder}
-                      value={form.remark}
+                      value={draft.remark}
                       error={errors.remark}
-                      onChange={(e) =>
-                        setForm((current) =>
-                          withUserFieldValue(
-                            current,
-                            'remark',
-                            e.currentTarget.value,
-                          ),
-                        )
-                      }
+                      onChange={(e) => setField('remark', e.currentTarget.value)}
                     />
                   )
                 }
@@ -336,22 +283,14 @@ export function MantineShowcase({ users }: ShowcaseProps) {
                     required={Boolean(field.rules.required)}
                     type={field.control === 'email' ? 'email' : 'text'}
                     placeholder={field.placeholder}
-                    value={form[field.key]}
+                    value={draft[field.key]}
                     error={errors[field.key]}
-                    onChange={(e) =>
-                      setForm((current) =>
-                        withUserFieldValue(
-                          current,
-                          field.key,
-                          e.currentTarget.value,
-                        ),
-                      )
-                    }
+                    onChange={(e) => setField(field.key, e.currentTarget.value)}
                   />
                 )
               })}
               <Group justify="flex-end" mt="sm">
-                <Button variant="default" onClick={() => setOpen(false)}>
+                <Button variant="default" onClick={close}>
                   取消
                 </Button>
                 <Button onClick={submit}>提交</Button>

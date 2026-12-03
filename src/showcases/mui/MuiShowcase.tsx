@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import {
   Button,
   Checkbox,
@@ -38,18 +38,11 @@ import {
   USER_FIELD_BY_KEY,
   USER_FORM_FIELDS,
   USER_TABLE_COLUMNS,
-  withUserFieldValue,
   type UserFieldKey,
 } from '@/domain/showcaseSpec'
-import {
-  ROLE_LABELS,
-  STATUS_LABELS,
-  emptyUserInput,
-  type User,
-  type UserInput,
-  type UserFormErrors,
-} from '@/domain/user'
+import { ROLE_LABELS, STATUS_LABELS, type User } from '@/domain/user'
 import { useThemeMode } from '@/domain/useThemeMode'
+import { useUserEditor } from '@/domain/useUserEditor'
 import type { ShowcaseProps } from '../types'
 
 function renderCell(user: User, key: UserFieldKey) {
@@ -80,48 +73,20 @@ export function MuiShowcase({ users }: ShowcaseProps) {
       }),
     [mode],
   )
-  const [open, setOpen] = useState(false)
-  const [editing, setEditing] = useState<User | null>(null)
-  const [form, setForm] = useState<UserInput>(emptyUserInput())
-  const [errors, setErrors] = useState<UserFormErrors>({})
-
-  const openCreate = () => {
-    setEditing(null)
-    setForm(emptyUserInput())
-    setErrors({})
-    setOpen(true)
-  }
-
-  const openEdit = (user: User) => {
-    setEditing(user)
-    setForm({
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      status: user.status,
-      hireDate: user.hireDate,
-      remark: user.remark,
-    })
-    setErrors({})
-    setOpen(true)
-  }
+  const {
+    open,
+    editing,
+    draft,
+    errors,
+    openCreate,
+    openEdit,
+    close,
+    setField,
+    save,
+  } = useUserEditor(users)
 
   const submit = () => {
-    const input: UserInput = {
-      ...form,
-      name: form.name.trim(),
-      email: form.email.trim(),
-      remark: form.remark.trim(),
-    }
-    const result = editing
-      ? users.updateUser(editing.id, input)
-      : users.createUser(input)
-    if (!result.ok) {
-      setErrors(result.errors)
-      return
-    }
-    setErrors({})
-    setOpen(false)
+    if (save().ok) close()
   }
 
   const allPageSelected =
@@ -266,7 +231,7 @@ export function MuiShowcase({ users }: ShowcaseProps) {
             labelDisplayedRows={({ from, to, count }) => `${from}-${to} / 共 ${count} 条`}
           />
 
-          <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="sm">
+          <Dialog open={open} onClose={close} fullWidth maxWidth="sm">
             <DialogTitle>{editing ? '编辑用户' : '新建用户'}</DialogTitle>
             <DialogContent>
               <Stack spacing={2} sx={{ mt: 1 }}>
@@ -282,12 +247,8 @@ export function MuiShowcase({ users }: ShowcaseProps) {
                         <InputLabel>{field.label}</InputLabel>
                         <Select
                           label={field.label}
-                          value={form.role}
-                          onChange={(e) =>
-                            setForm((current) =>
-                              withUserFieldValue(current, 'role', e.target.value),
-                            )
-                          }
+                          value={draft.role}
+                          onChange={(e) => setField('role', e.target.value)}
                         >
                           {field.options?.map((option) => (
                             <MenuItem key={option.value} value={option.value}>
@@ -311,19 +272,16 @@ export function MuiShowcase({ users }: ShowcaseProps) {
                         <FormControlLabel
                           control={
                             <Switch
-                              checked={form.status === 'active'}
+                              checked={draft.status === 'active'}
                               onChange={(e) =>
-                                setForm((current) =>
-                                  withUserFieldValue(
-                                    current,
-                                    'status',
-                                    e.target.checked ? 'active' : 'disabled',
-                                  ),
+                                setField(
+                                  'status',
+                                  e.target.checked ? 'active' : 'disabled',
                                 )
                               }
                             />
                           }
-                          label={`${field.label}${field.rules.required ? ' *' : ''}：${STATUS_LABELS[form.status]}`}
+                          label={`${field.label}${field.rules.required ? ' *' : ''}：${STATUS_LABELS[draft.status]}`}
                         />
                         {errors.status && (
                           <FormHelperText>{errors.status}</FormHelperText>
@@ -337,14 +295,11 @@ export function MuiShowcase({ users }: ShowcaseProps) {
                       <DatePicker
                         key={field.key}
                         label={field.label}
-                        value={form.hireDate ? dayjs(form.hireDate) : null}
+                        value={draft.hireDate ? dayjs(draft.hireDate) : null}
                         onChange={(value) =>
-                          setForm((current) =>
-                            withUserFieldValue(
-                              current,
-                              'hireDate',
-                              value ? value.format('YYYY-MM-DD') : '',
-                            ),
+                          setField(
+                            'hireDate',
+                            value ? value.format('YYYY-MM-DD') : '',
                           )
                         }
                         slotProps={{ textField: { fullWidth: true } }}
@@ -361,25 +316,17 @@ export function MuiShowcase({ users }: ShowcaseProps) {
                       multiline={field.control === 'textarea'}
                       minRows={field.control === 'textarea' ? 3 : undefined}
                       placeholder={field.placeholder}
-                      value={form[field.key]}
+                      value={draft[field.key]}
                       error={Boolean(errors[field.key])}
                       helperText={errors[field.key]}
-                      onChange={(e) =>
-                        setForm((current) =>
-                          withUserFieldValue(
-                            current,
-                            field.key,
-                            e.target.value,
-                          ),
-                        )
-                      }
+                      onChange={(e) => setField(field.key, e.target.value)}
                     />
                   )
                 })}
               </Stack>
             </DialogContent>
             <DialogActions>
-              <Button onClick={() => setOpen(false)}>取消</Button>
+              <Button onClick={close}>取消</Button>
               <Button variant="contained" onClick={submit}>
                 提交
               </Button>

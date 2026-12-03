@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, ref } from 'vue'
 import {
   Button,
   DatePicker,
@@ -28,15 +28,15 @@ import {
 import {
   ROLE_LABELS,
   STATUS_LABELS,
-  emptyUserInput,
   type User,
-  type UserInput,
   type UserRole,
   type UserStatus,
 } from '@/domain/user'
 import { toHireDateSort } from '../vue-shared/hireDateSort'
 import { useShowcaseUsers } from '../vue-shared/useShowcaseUsers'
+import { useUserEditor } from '../vue-shared/useUserEditor'
 
+const showcaseUsers = useShowcaseUsers()
 const {
   keyword,
   roleFilter,
@@ -48,15 +48,18 @@ const {
   total,
   users,
   setHireDateSort,
-  createUser,
-  updateUser,
   deleteUser,
-} = useShowcaseUsers()
+} = showcaseUsers
+const {
+  open: dialogOpen,
+  editing,
+  form,
+  openCreate,
+  openEdit,
+  save,
+} = useUserEditor(showcaseUsers)
 
-const dialogOpen = ref(false)
-const editing = ref<User | null>(null)
 const formRef = ref<FormInstance>()
-const form = reactive<UserInput>(emptyUserInput())
 
 const rules = Object.fromEntries(
   USER_FORM_FIELDS.flatMap((field) => {
@@ -102,38 +105,13 @@ const columns = computed<TableColumnsType<User>>(() => {
   return result
 })
 
-function openCreate() {
-  editing.value = null
-  Object.assign(form, emptyUserInput())
-  dialogOpen.value = true
-}
-
-function openEdit(user: User) {
-  editing.value = user
-  Object.assign(form, {
-    name: user.name,
-    email: user.email,
-    role: user.role,
-    status: user.status,
-    hireDate: user.hireDate,
-    remark: user.remark,
-  })
-  dialogOpen.value = true
-}
-
 async function submit() {
-  await formRef.value?.validate()
-  const input: UserInput = {
-    name: form.name.trim(),
-    email: form.email.trim(),
-    role: form.role,
-    status: form.status,
-    hireDate: form.hireDate ? String(form.hireDate).slice(0, 10) : '',
-    remark: (form.remark ?? '').trim(),
+  try {
+    await formRef.value?.validate()
+  } catch {
+    return
   }
-  const result = editing.value
-    ? updateUser(editing.value.id, input)
-    : createUser(input)
+  const result = save()
   if (!result.ok) {
     message.error(Object.values(result.errors).find(Boolean) ?? '请检查表单')
     return

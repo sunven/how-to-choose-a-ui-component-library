@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, ref } from 'vue'
 import Column from 'primevue/column'
 import { useConfirm } from 'primevue/useconfirm'
 import { useToast } from 'primevue/usetoast'
@@ -12,14 +12,12 @@ import {
 import {
   ROLE_LABELS,
   STATUS_LABELS,
-  emptyUserInput,
   type User,
-  type UserFormErrors,
-  type UserInput,
   type UserRole,
   type UserStatus,
 } from '@/domain/user'
 import { useShowcaseUsers } from '../vue-shared/useShowcaseUsers'
+import { useUserEditor } from '../vue-shared/useUserEditor'
 import Button from './ui/Button.vue'
 import ConfirmDialog from './ui/ConfirmDialog.vue'
 import DataTable from './ui/DataTable.vue'
@@ -37,6 +35,7 @@ import ToggleSwitch from './ui/ToggleSwitch.vue'
 const toast = useToast()
 const confirm = useConfirm()
 
+const showcaseUsers = useShowcaseUsers()
 const {
   keyword,
   roleFilter,
@@ -48,15 +47,17 @@ const {
   total,
   users,
   setHireDateSort,
-  createUser,
-  updateUser,
   deleteUser,
-} = useShowcaseUsers()
-
-const dialogOpen = ref(false)
-const editing = ref<User | null>(null)
-const form = reactive<UserInput>(emptyUserInput())
-const errors = reactive<UserFormErrors>({})
+} = showcaseUsers
+const {
+  open: dialogOpen,
+  editing,
+  form,
+  errors,
+  openCreate,
+  openEdit,
+  save,
+} = useUserEditor(showcaseUsers)
 const islandEl = ref<HTMLElement | null>(null)
 
 const hireDateModel = computed({
@@ -83,44 +84,9 @@ const sortOrder = computed(() => {
 
 const first = computed(() => (page.value - 1) * pageSize)
 
-function openCreate() {
-  editing.value = null
-  Object.assign(form, emptyUserInput())
-  Object.keys(errors).forEach((k) => delete errors[k as keyof UserFormErrors])
-  dialogOpen.value = true
-}
-
-function openEdit(user: User) {
-  editing.value = user
-  Object.assign(form, {
-    name: user.name,
-    email: user.email,
-    role: user.role,
-    status: user.status,
-    hireDate: user.hireDate,
-    remark: user.remark,
-  })
-  Object.keys(errors).forEach((k) => delete errors[k as keyof UserFormErrors])
-  dialogOpen.value = true
-}
-
 function submit() {
-  const input: UserInput = {
-    name: form.name.trim(),
-    email: form.email.trim(),
-    role: form.role,
-    status: form.status,
-    hireDate: form.hireDate ? String(form.hireDate).slice(0, 10) : '',
-    remark: (form.remark ?? '').trim(),
-  }
-  const result = editing.value
-    ? updateUser(editing.value.id, input)
-    : createUser(input)
-  Object.keys(errors).forEach((k) => delete errors[k as keyof UserFormErrors])
-  if (!result.ok) {
-    Object.assign(errors, result.errors)
-    return
-  }
+  const result = save()
+  if (!result.ok) return
 
   if (editing.value) {
     toast.add({ severity: 'success', summary: '已更新用户', life: 2500 })

@@ -32,7 +32,6 @@ import {
   SHOWCASE_FILTER_OPTIONS,
   USER_FORM_FIELDS,
   USER_TABLE_COLUMNS,
-  withUserFieldValue,
   type UserFieldKey,
 } from '@/domain/showcaseSpec'
 import {
@@ -40,13 +39,11 @@ import {
   ROLE_OPTIONS,
   STATUS_LABELS,
   STATUS_OPTIONS,
-  emptyUserInput,
   type User,
-  type UserFormErrors,
-  type UserInput,
 } from '@/domain/user'
 import type { UserFilters } from '@/domain/useUsers'
 import { useThemeMode } from '@/domain/useThemeMode'
+import { useUserEditor } from '@/domain/useUserEditor'
 import type { ShowcaseProps } from '../types'
 
 /**
@@ -57,56 +54,26 @@ type UserRow = { [K in keyof User]: User[K] }
 
 function AstryxShowcaseContent({ users }: ShowcaseProps) {
   const showToast = useToast()
-  const [open, setOpen] = useState(false)
-  const [editing, setEditing] = useState<User | null>(null)
-  const [draft, setDraft] = useState<UserInput>(emptyUserInput)
-  const [errors, setErrors] = useState<UserFormErrors>({})
   const [deleteTarget, setDeleteTarget] = useState<User | null>(null)
-
-  const updateField = (key: UserFieldKey, value: string) => {
-    setDraft((prev) => withUserFieldValue(prev, key, value))
-    setErrors((prev) => ({ ...prev, [key]: undefined }))
-  }
+  const {
+    open,
+    editing,
+    draft,
+    errors,
+    openCreate,
+    openEdit,
+    close,
+    setField,
+    save,
+  } = useUserEditor(users)
 
   const fieldStatus = (key: UserFieldKey) =>
     errors[key] ? { type: 'error' as const, message: errors[key] } : undefined
 
-  const openCreate = () => {
-    setEditing(null)
-    setDraft(emptyUserInput())
-    setErrors({})
-    setOpen(true)
-  }
-
-  const openEdit = (user: User) => {
-    setEditing(user)
-    setDraft({
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      status: user.status,
-      hireDate: user.hireDate,
-      remark: user.remark,
-    })
-    setErrors({})
-    setOpen(true)
-  }
-
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    const input: UserInput = {
-      name: draft.name.trim(),
-      email: draft.email.trim(),
-      role: draft.role,
-      status: draft.status,
-      hireDate: draft.hireDate ? draft.hireDate.slice(0, 10) : '',
-      remark: (draft.remark ?? '').trim(),
-    }
-    const result = editing
-      ? users.updateUser(editing.id, input)
-      : users.createUser(input)
+    const result = save()
     if (!result.ok) {
-      setErrors(result.errors)
       showToast({
         body: Object.values(result.errors).find(Boolean) ?? '请检查表单',
         type: 'error',
@@ -114,7 +81,7 @@ function AstryxShowcaseContent({ users }: ShowcaseProps) {
       return
     }
     showToast({ body: editing ? '已更新用户' : '已创建用户' })
-    setOpen(false)
+    close()
   }
 
   const columns = useMemo<TableColumn<UserRow>[]>(
@@ -268,7 +235,7 @@ function AstryxShowcaseContent({ users }: ShowcaseProps) {
       <Dialog
         isOpen={open}
         onOpenChange={(next) => {
-          if (!next) setOpen(false)
+          if (!next) close()
         }}
         purpose="form"
         width={560}
@@ -276,7 +243,7 @@ function AstryxShowcaseContent({ users }: ShowcaseProps) {
         <VStack gap={4}>
           <DialogHeader
             title={editing ? '编辑用户' : '新建用户'}
-            onOpenChange={() => setOpen(false)}
+            onOpenChange={close}
           />
           <form onSubmit={submit} noValidate>
             <FormLayout>
@@ -291,7 +258,7 @@ function AstryxShowcaseContent({ users }: ShowcaseProps) {
                       isRequired={Boolean(field.rules.required)}
                       placeholder={field.placeholder}
                       value={draft[field.key]}
-                      onChange={(value) => updateField(field.key, value ?? '')}
+                      onChange={(value) => setField(field.key, value ?? '')}
                       options={options.map((option) => ({
                         value: option.value,
                         label: option.label,
@@ -311,7 +278,7 @@ function AstryxShowcaseContent({ users }: ShowcaseProps) {
                           ? (draft.hireDate as ISODateString)
                           : undefined
                       }
-                      onChange={(value) => updateField(field.key, value ?? '')}
+                      onChange={(value) => setField(field.key, value ?? '')}
                       status={fieldStatus(field.key)}
                     />
                   )
@@ -324,7 +291,7 @@ function AstryxShowcaseContent({ users }: ShowcaseProps) {
                       rows={3}
                       placeholder={field.placeholder}
                       value={draft[field.key]}
-                      onChange={(value) => updateField(field.key, value)}
+                      onChange={(value) => setField(field.key, value)}
                       status={fieldStatus(field.key)}
                     />
                   )
@@ -337,14 +304,14 @@ function AstryxShowcaseContent({ users }: ShowcaseProps) {
                     isRequired={Boolean(field.rules.required)}
                     placeholder={field.placeholder}
                     value={draft[field.key]}
-                    onChange={(value) => updateField(field.key, value)}
+                    onChange={(value) => setField(field.key, value)}
                     status={fieldStatus(field.key)}
                   />
                 )
               })}
             </FormLayout>
             <HStack gap={2} hAlign="end" paddingBlockStart={4}>
-              <Button label="取消" onClick={() => setOpen(false)} />
+              <Button label="取消" onClick={close} />
               <Button label="提交" variant="primary" type="submit" />
             </HStack>
           </form>

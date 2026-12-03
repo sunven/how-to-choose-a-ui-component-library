@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onUnmounted, reactive, ref } from 'vue'
+import { onUnmounted, ref } from 'vue'
 import {
   ElButton,
   ElDialog,
@@ -29,13 +29,13 @@ import {
 import {
   ROLE_LABELS,
   STATUS_LABELS,
-  emptyUserInput,
   type User,
-  type UserFormErrors,
   type UserInput,
 } from '@/domain/user'
 import { useShowcaseUsers } from '../vue-shared/useShowcaseUsers'
+import { useUserEditor } from '../vue-shared/useUserEditor'
 
+const showcaseUsers = useShowcaseUsers()
 const {
   keyword,
   roleFilter,
@@ -47,18 +47,21 @@ const {
   users,
   replacePageSelection,
   setHireDateSort,
-  createUser,
-  updateUser,
   deleteUser,
-} = useShowcaseUsers()
+} = showcaseUsers
+const {
+  open: dialogOpen,
+  editing,
+  form,
+  errors: canonicalErrors,
+  openCreate,
+  openEdit,
+  save,
+} = useUserEditor(showcaseUsers)
 
 onUnmounted(() => ElMessage.closeAll())
 
-const dialogOpen = ref(false)
-const editing = ref<User | null>(null)
 const formRef = ref<FormInstance>()
-const form = reactive<UserInput>(emptyUserInput())
-const canonicalErrors = reactive<UserFormErrors>({})
 
 const rules: FormRules<UserInput> = Object.fromEntries(
   USER_FORM_FIELDS.flatMap((field) => {
@@ -74,32 +77,6 @@ const rules: FormRules<UserInput> = Object.fromEntries(
   }),
 ) as FormRules<UserInput>
 
-function setCanonicalErrors(errors: UserFormErrors) {
-  for (const key of Object.keys(canonicalErrors)) {
-    delete canonicalErrors[key as keyof UserFormErrors]
-  }
-  Object.assign(canonicalErrors, errors)
-}
-
-function openCreate() {
-  editing.value = null
-  Object.assign(form, emptyUserInput())
-  dialogOpen.value = true
-}
-
-function openEdit(user: User) {
-  editing.value = user
-  Object.assign(form, {
-    name: user.name,
-    email: user.email,
-    role: user.role,
-    status: user.status,
-    hireDate: user.hireDate,
-    remark: user.remark,
-  })
-  dialogOpen.value = true
-}
-
 async function submit() {
   if (!formRef.value) return
   try {
@@ -107,23 +84,9 @@ async function submit() {
   } catch {
     return
   }
-  const input: UserInput = {
-    name: form.name.trim(),
-    email: form.email.trim(),
-    role: form.role,
-    status: form.status,
-    hireDate: form.hireDate ? String(form.hireDate).slice(0, 10) : '',
-    remark: (form.remark ?? '').trim(),
-  }
-  const result = editing.value
-    ? updateUser(editing.value.id, input)
-    : createUser(input)
-  if (!result.ok) {
-    setCanonicalErrors(result.errors)
-    return
-  }
+  const result = save()
+  if (!result.ok) return
 
-  setCanonicalErrors({})
   if (editing.value) {
     ElMessage.success('已更新用户')
   } else {

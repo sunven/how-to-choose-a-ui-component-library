@@ -1,3 +1,5 @@
+import dayjs from 'dayjs'
+
 export type UserRole = 'admin' | 'editor' | 'viewer'
 export type UserStatus = 'active' | 'disabled'
 
@@ -73,7 +75,7 @@ export function emptyUserInput(): UserInput {
     email: '',
     role: 'viewer',
     status: 'active',
-    hireDate: new Date().toISOString().slice(0, 10),
+    hireDate: dayjs().format('YYYY-MM-DD'),
     remark: '',
   }
 }

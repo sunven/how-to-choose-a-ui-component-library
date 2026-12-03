@@ -16,6 +16,8 @@ export interface LibraryProfile {
   readonly homepage: string
   readonly docs: string
   readonly githubRepo: `${string}/${string}`
+  /** Snapshot date when it differs from LIBRARY_PROFILE_SNAPSHOT_DATE */
+  readonly snapshotDate?: string
   readonly activity: string
   readonly bundleSize: string
   readonly typescript: string
@@ -160,6 +162,7 @@ const CANDIDATE_DEFINITIONS = [
     homepage: 'https://astryx.atmeta.com',
     docs: 'https://astryx.atmeta.com',
     githubRepo: 'meta/astryx',
+    snapshotDate: '2026-12-03',
     activity:
       'Meta 内部八年演进的完整设计系统（Beta 阶段），2026 年初开源后迭代活跃，API 与文档面向人与 AI 协作构建',
     bundleSize: '预构建 CSS + 按组件子路径导入；需 React 19 与 StyleX 运行时 peer',

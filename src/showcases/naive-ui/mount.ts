@@ -6,13 +6,16 @@ import {
   dateZhCN,
   zhCN,
 } from 'naive-ui'
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, shallowRef } from 'vue'
 import type { ThemeMode } from '@/domain/themeMode'
 import { createVueShowcase } from '@/showcases/vue-island/createVueShowcase'
 import NaiveUiShowcase from './NaiveUiShowcase.vue'
 
-const createNaiveUiRoot = (mode: ThemeMode) =>
-  defineComponent({
+const themeMode = shallowRef<ThemeMode>('light')
+
+const createNaiveUiRoot = (mode: ThemeMode) => {
+  themeMode.value = mode
+  return defineComponent({
     name: 'NaiveUiShowcaseRoot',
     setup() {
       return () =>
@@ -21,7 +24,7 @@ const createNaiveUiRoot = (mode: ThemeMode) =>
           {
             locale: zhCN,
             dateLocale: dateZhCN,
-            theme: mode === 'dark' ? darkTheme : null,
+            theme: themeMode.value === 'dark' ? darkTheme : null,
           },
           {
             default: () =>
@@ -35,7 +38,11 @@ const createNaiveUiRoot = (mode: ThemeMode) =>
         )
     },
   })
+}
 
 export const mountNaiveUiShowcase = createVueShowcase({
   createRoot: createNaiveUiRoot,
+  applyMode: (mode) => {
+    themeMode.value = mode
+  },
 })

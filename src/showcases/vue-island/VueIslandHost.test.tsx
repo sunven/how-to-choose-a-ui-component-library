@@ -51,7 +51,7 @@ test('mounts a loaded Vue Showcase and disposes it on unmount', async () => {
   await act(async () => {
     resolveLoader?.((element) => {
       element.textContent = 'mounted Showcase'
-      return dispose
+      return { dispose }
     })
     await Promise.resolve()
   })
@@ -90,7 +90,7 @@ test('shows a loading state until the Vue Showcase mounts', async () => {
   await act(async () => {
     resolveLoader?.((element) => {
       element.textContent = 'mounted Showcase'
-      return () => undefined
+      return { dispose: () => undefined }
     })
     await Promise.resolve()
   })
@@ -123,7 +123,7 @@ test('shows a candidate-specific failure when the loader rejects', async () => {
 
 test('does not mount when the loader resolves after the host unmounts', async () => {
   let resolveLoader: ((mount: MountVueShowcase) => void) | undefined
-  const mount = vi.fn<MountVueShowcase>(() => () => undefined)
+  const mount = vi.fn<MountVueShowcase>(() => ({ dispose: () => undefined }))
   const load: VueShowcaseLoader = () =>
     new Promise((resolve) => {
       resolveLoader = resolve
@@ -157,7 +157,7 @@ test('keeps one mounted Vue Showcase under React StrictMode', async () => {
   const dispose = vi.fn()
   const mount = vi.fn<MountVueShowcase>((element) => {
     element.textContent = 'mounted Showcase'
-    return dispose
+    return { dispose }
   })
   const load = vi.fn<VueShowcaseLoader>(async () => mount)
 
@@ -182,16 +182,13 @@ test('keeps one mounted Vue Showcase under React StrictMode', async () => {
   expect(container.textContent).toBe('mounted Showcase')
 })
 
-test('disposes and remounts the Vue Showcase when Theme Mode changes', async () => {
-  const events: string[] = []
-  let mountNumber = 0
-  const load: VueShowcaseLoader = async () => (element, mode) => {
-    mountNumber += 1
-    const currentMount = mountNumber
-    events.push(`mount ${currentMount} ${mode}`)
-    element.textContent = `mounted Showcase ${currentMount}`
-    return () => events.push(`dispose ${currentMount}`)
-  }
+test('keeps the app mounted on Theme Mode change and forwards the mode', async () => {
+  const applyMode = vi.fn()
+  const dispose = vi.fn()
+  const mount = vi.fn<MountVueShowcase>((element, mode) => {
+    element.textContent = `mounted ${mode}`
+    return { dispose, applyMode }
+  })
 
   themeModeStore.set('light')
   container = document.createElement('div')
@@ -203,7 +200,7 @@ test('disposes and remounts the Vue Showcase when Theme Mode changes', async () 
       <VueIslandHost
         libraryName="Test Library"
         rootClassName="test-library-island"
-        load={load}
+        load={async () => mount}
       />,
     )
     await Promise.resolve()
@@ -214,8 +211,10 @@ test('disposes and remounts the Vue Showcase when Theme Mode changes', async () 
     await Promise.resolve()
   })
 
-  expect(events).toEqual(['mount 1 light', 'dispose 1', 'mount 2 dark'])
-  expect(container.textContent).toBe('mounted Showcase 2')
+  expect(mount).toHaveBeenCalledOnce()
+  expect(applyMode).toHaveBeenLastCalledWith('dark')
+  expect(dispose).not.toHaveBeenCalled()
+  expect(container.textContent).toBe('mounted light')
 })
 
 test('retries after a load failure when Theme Mode changes', async () => {
@@ -225,7 +224,7 @@ test('retries after a load failure when Theme Mode changes', async () => {
     if (attempts === 1) throw new Error('chunk unavailable')
     return (element, mode) => {
       element.textContent = `mounted ${mode}`
-      return () => undefined
+      return { dispose: () => undefined }
     }
   }
 

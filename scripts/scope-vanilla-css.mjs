@@ -1,6 +1,7 @@
 /**
  * Regenerate scoped CSS for Vanilla showcases (Bootstrap / Bulma).
- * Usage: node scripts/scope-vanilla-css.mjs
+ * Usage: node scripts/scope-vanilla-css.mjs          (write files)
+ *        node scripts/scope-vanilla-css.mjs --check  (fail if stale)
  *
  * Theme Mode note:
  * Official Bootstrap/Bulma light tokens live on `:root` (always). Naively
@@ -155,6 +156,9 @@ const jobs = [
   },
 ]
 
+const checkOnly = process.argv.includes('--check')
+let stale = false
+
 for (const j of jobs) {
   const out = scopeWithAtScope(
     fs.readFileSync(j.src, 'utf8'),
@@ -162,8 +166,24 @@ for (const j of jobs) {
     j.keepGlobal,
     j.themeAttr,
   )
-  fs.writeFileSync(j.dest, out)
-  console.log('wrote', j.dest, `(${out.length} bytes)`)
+  if (checkOnly) {
+    const current = fs.existsSync(j.dest) ? fs.readFileSync(j.dest, 'utf8') : ''
+    if (current !== out) {
+      console.error(
+        `✗ ${j.dest} is stale — run: node scripts/scope-vanilla-css.mjs`,
+      )
+      stale = true
+    } else {
+      console.log('✓', j.dest, 'matches installed package')
+    }
+  } else {
+    fs.writeFileSync(j.dest, out)
+    console.log('wrote', j.dest, `(${out.length} bytes)`)
+  }
+}
+
+if (stale) {
+  process.exit(1)
 }
 
 // Sanity checks

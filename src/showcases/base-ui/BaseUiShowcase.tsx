@@ -15,17 +15,16 @@ import {
   USER_FIELD_BY_KEY,
   USER_FORM_FIELDS,
   USER_TABLE_COLUMNS,
-  withUserFieldValue,
   type UserFieldKey,
 } from '@/domain/showcaseSpec'
 import {
   ROLE_LABELS,
   STATUS_LABELS,
-  emptyUserInput,
   type User,
   type UserFormErrors,
   type UserInput,
 } from '@/domain/user'
+import { useUserEditor } from '@/domain/useUserEditor'
 import type { ShowcaseProps } from '../types'
 import './base-ui.structural.css'
 
@@ -46,49 +45,21 @@ function renderCell(user: User, key: UserFieldKey) {
 }
 
 export function BaseUiShowcase({ users }: ShowcaseProps) {
-  const [open, setOpen] = useState(false)
-  const [editing, setEditing] = useState<User | null>(null)
   const [deleting, setDeleting] = useState<User | null>(null)
-  const [form, setForm] = useState<UserInput>(emptyUserInput())
-  const [errors, setErrors] = useState<UserFormErrors>({})
-
-  const openCreate = () => {
-    setEditing(null)
-    setForm(emptyUserInput())
-    setErrors({})
-    setOpen(true)
-  }
-
-  const openEdit = (user: User) => {
-    setEditing(user)
-    setForm({
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      status: user.status,
-      hireDate: user.hireDate,
-      remark: user.remark,
-    })
-    setErrors({})
-    setOpen(true)
-  }
+  const {
+    open,
+    editing,
+    draft,
+    errors,
+    openCreate,
+    openEdit,
+    close,
+    setField,
+    save,
+  } = useUserEditor(users)
 
   const submit = () => {
-    const input: UserInput = {
-      ...form,
-      name: form.name.trim(),
-      email: form.email.trim(),
-      remark: form.remark.trim(),
-    }
-    const result = editing
-      ? users.updateUser(editing.id, input)
-      : users.createUser(input)
-    if (!result.ok) {
-      setErrors(result.errors)
-      return
-    }
-    setErrors({})
-    setOpen(false)
+    if (save().ok) close()
   }
 
   const allPageSelected =
@@ -221,7 +192,7 @@ export function BaseUiShowcase({ users }: ShowcaseProps) {
         </div>
       </div>
 
-      <Dialog.Root open={open} onOpenChange={setOpen}>
+      <Dialog.Root open={open} onOpenChange={(next) => { if (!next) close() }}>
         <Dialog.Portal>
           <Dialog.Backdrop className="base-ui-dialog-backdrop" />
           <Dialog.Viewport className="base-ui-dialog-viewport">
@@ -247,12 +218,8 @@ export function BaseUiShowcase({ users }: ShowcaseProps) {
                           label={label}
                           name="role"
                           options={field.options ?? []}
-                          value={form.role}
-                          onValueChange={(role) =>
-                            setForm((current) =>
-                              withUserFieldValue(current, 'role', role),
-                            )
-                          }
+                          value={draft.role}
+                          onValueChange={(role) => setField('role', role)}
                         />
                       )
                     }
@@ -268,21 +235,15 @@ export function BaseUiShowcase({ users }: ShowcaseProps) {
                           <div className="base-ui-switch-row">
                             <Switch.Root
                               className="base-ui-switch"
-                              aria-label={`${field.label}：${STATUS_LABELS[form.status]}`}
-                              checked={form.status === 'active'}
+                              aria-label={`${field.label}：${STATUS_LABELS[draft.status]}`}
+                              checked={draft.status === 'active'}
                               onCheckedChange={(checked) =>
-                                setForm((current) =>
-                                  withUserFieldValue(
-                                    current,
-                                    'status',
-                                    checked ? 'active' : 'disabled',
-                                  ),
-                                )
+                                setField('status', checked ? 'active' : 'disabled')
                               }
                             >
                               <Switch.Thumb className="base-ui-switch-thumb" />
                             </Switch.Root>
-                            <span>{STATUS_LABELS[form.status]}</span>
+                            <span>{STATUS_LABELS[draft.status]}</span>
                           </div>
                           <Field.Error />
                         </Field.Root>
@@ -300,15 +261,9 @@ export function BaseUiShowcase({ users }: ShowcaseProps) {
                           <Field.Control
                             type="date"
                             placeholder={field.placeholder}
-                            value={form.hireDate}
+                            value={draft.hireDate}
                             onValueChange={(hireDate) =>
-                              setForm((current) =>
-                                withUserFieldValue(
-                                  current,
-                                  'hireDate',
-                                  hireDate,
-                                ),
-                              )
+                              setField('hireDate', hireDate)
                             }
                           />
                           <Field.Error />
@@ -327,12 +282,8 @@ export function BaseUiShowcase({ users }: ShowcaseProps) {
                           <Field.Control
                             render={<textarea rows={3} />}
                             placeholder={field.placeholder}
-                            value={form.remark}
-                            onValueChange={(remark) =>
-                              setForm((current) =>
-                                withUserFieldValue(current, 'remark', remark),
-                              )
-                            }
+                            value={draft.remark}
+                            onValueChange={(remark) => setField('remark', remark)}
                           />
                           <Field.Error />
                         </Field.Root>
@@ -352,12 +303,8 @@ export function BaseUiShowcase({ users }: ShowcaseProps) {
                             field.control === 'email' ? 'email' : undefined
                           }
                           placeholder={field.placeholder}
-                          value={form[field.key]}
-                          onValueChange={(value) =>
-                            setForm((current) =>
-                              withUserFieldValue(current, field.key, value),
-                            )
-                          }
+                          value={draft[field.key]}
+                          onValueChange={(value) => setField(field.key, value)}
                         />
                         <Field.Error />
                       </Field.Root>

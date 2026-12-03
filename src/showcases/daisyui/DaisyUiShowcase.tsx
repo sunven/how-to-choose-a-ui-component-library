@@ -1,22 +1,15 @@
-import { useState } from 'react'
+
 import {
   HIRE_DATE_SORT_LABELS,
   SHOWCASE_FILTERS,
   SHOWCASE_FILTER_OPTIONS,
   USER_FORM_FIELDS,
   USER_TABLE_COLUMNS,
-  withUserFieldValue,
   type UserFieldKey,
 } from '@/domain/showcaseSpec'
-import {
-  ROLE_LABELS,
-  STATUS_LABELS,
-  emptyUserInput,
-  type User,
-  type UserFormErrors,
-  type UserInput,
-} from '@/domain/user'
+import { ROLE_LABELS, STATUS_LABELS, type User } from '@/domain/user'
 import { useThemeMode } from '@/domain/useThemeMode'
+import { useUserEditor } from '@/domain/useUserEditor'
 import {
   librarySurfaces,
   surfaceThemeAttributes,
@@ -53,50 +46,20 @@ function renderCell(user: User, key: UserFieldKey) {
  */
 export function DaisyUiShowcase({ users }: ShowcaseProps) {
   const mode = useThemeMode()
-  const [open, setOpen] = useState(false)
-  const [editing, setEditing] = useState<User | null>(null)
-  const [form, setForm] = useState<UserInput>(emptyUserInput())
-  const [errors, setErrors] = useState<UserFormErrors>({})
-
-  const openCreate = () => {
-    setEditing(null)
-    setForm(emptyUserInput())
-    setErrors({})
-    setOpen(true)
-  }
-
-  const openEdit = (user: User) => {
-    setEditing(user)
-    setForm({
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      status: user.status,
-      hireDate: user.hireDate,
-      remark: user.remark,
-    })
-    setErrors({})
-    setOpen(true)
-  }
-
-  const closeModal = () => setOpen(false)
+  const {
+    open,
+    editing,
+    draft,
+    errors,
+    openCreate,
+    openEdit,
+    close,
+    setField,
+    save,
+  } = useUserEditor(users)
 
   const submit = () => {
-    const input: UserInput = {
-      ...form,
-      name: form.name.trim(),
-      email: form.email.trim(),
-      remark: form.remark.trim(),
-    }
-    const result = editing
-      ? users.updateUser(editing.id, input)
-      : users.createUser(input)
-    if (!result.ok) {
-      setErrors(result.errors)
-      return
-    }
-    setErrors({})
-    setOpen(false)
+    if (save().ok) close()
   }
 
   const allPageSelected =
@@ -265,15 +228,9 @@ export function DaisyUiShowcase({ users }: ShowcaseProps) {
                     <input
                       type="checkbox"
                       className="dy-toggle dy-toggle-primary dy-toggle-sm"
-                      checked={form.status === 'active'}
+                      checked={draft.status === 'active'}
                       onChange={(e) =>
-                        setForm((current) =>
-                          withUserFieldValue(
-                            current,
-                            'status',
-                            e.target.checked ? 'active' : 'disabled',
-                          ),
-                        )
+                        setField('status', e.target.checked ? 'active' : 'disabled')
                       }
                       aria-label={field.label}
                     />
@@ -293,12 +250,8 @@ export function DaisyUiShowcase({ users }: ShowcaseProps) {
                   {field.control === 'select' ? (
                     <select
                       className="dy-select dy-select-bordered dy-select-sm w-full"
-                      value={form[field.key]}
-                      onChange={(e) =>
-                        setForm((current) =>
-                          withUserFieldValue(current, field.key, e.target.value),
-                        )
-                      }
+                      value={draft[field.key]}
+                      onChange={(e) => setField(field.key, e.target.value)}
                     >
                       {field.options?.map((option) => (
                         <option key={option.value} value={option.value}>
@@ -311,12 +264,8 @@ export function DaisyUiShowcase({ users }: ShowcaseProps) {
                       className="dy-textarea dy-textarea-bordered dy-textarea-sm w-full"
                       rows={3}
                       placeholder={field.placeholder}
-                      value={form[field.key]}
-                      onChange={(e) =>
-                        setForm((current) =>
-                          withUserFieldValue(current, field.key, e.target.value),
-                        )
-                      }
+                      value={draft[field.key]}
+                      onChange={(e) => setField(field.key, e.target.value)}
                     />
                   ) : (
                     <input
@@ -329,12 +278,8 @@ export function DaisyUiShowcase({ users }: ShowcaseProps) {
                       }
                       className={`dy-input dy-input-bordered dy-input-sm w-full ${errors[field.key] ? 'dy-input-error' : ''}`}
                       placeholder={field.placeholder}
-                      value={form[field.key]}
-                      onChange={(e) =>
-                        setForm((current) =>
-                          withUserFieldValue(current, field.key, e.target.value),
-                        )
-                      }
+                      value={draft[field.key]}
+                      onChange={(e) => setField(field.key, e.target.value)}
                     />
                   )}
                   {errors[field.key] && (
@@ -347,7 +292,7 @@ export function DaisyUiShowcase({ users }: ShowcaseProps) {
             )}
           </div>
           <div className="dy-modal-action">
-            <button type="button" className="dy-btn dy-btn-ghost dy-btn-sm" onClick={closeModal}>
+            <button type="button" className="dy-btn dy-btn-ghost dy-btn-sm" onClick={close}>
               取消
             </button>
             <button type="button" className="dy-btn dy-btn-primary dy-btn-sm" onClick={submit}>
@@ -356,7 +301,7 @@ export function DaisyUiShowcase({ users }: ShowcaseProps) {
           </div>
         </div>
         <div className="dy-modal-backdrop">
-          <button type="button" onClick={closeModal}>
+          <button type="button" onClick={close}>
             关闭
           </button>
         </div>

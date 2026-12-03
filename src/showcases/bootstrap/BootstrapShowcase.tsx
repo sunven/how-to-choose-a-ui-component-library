@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { Modal } from 'bootstrap'
 // @scope-wrapped official CSS (?raw skips Vite PostCSS/Tailwind which hung builds).
 // Must stay scoped under .showcase-bootstrap: unscoped Bootstrap utilities
@@ -10,18 +10,11 @@ import {
   SHOWCASE_FILTER_OPTIONS,
   USER_FORM_FIELDS,
   USER_TABLE_COLUMNS,
-  withUserFieldValue,
   type UserFieldKey,
 } from '@/domain/showcaseSpec'
-import {
-  ROLE_LABELS,
-  STATUS_LABELS,
-  emptyUserInput,
-  type User,
-  type UserFormErrors,
-  type UserInput,
-} from '@/domain/user'
+import { ROLE_LABELS, STATUS_LABELS, type User } from '@/domain/user'
 import { useThemeMode } from '@/domain/useThemeMode'
+import { useUserEditor } from '@/domain/useUserEditor'
 import {
   librarySurfaces,
   surfaceThemeAttributes,
@@ -58,10 +51,17 @@ function renderCell(user: User, key: UserFieldKey) {
  */
 export function BootstrapShowcase({ users }: ShowcaseProps) {
   const mode = useThemeMode()
-  const [open, setOpen] = useState(false)
-  const [editing, setEditing] = useState<User | null>(null)
-  const [form, setForm] = useState<UserInput>(emptyUserInput())
-  const [errors, setErrors] = useState<UserFormErrors>({})
+  const {
+    open,
+    editing,
+    draft,
+    errors,
+    openCreate,
+    openEdit,
+    close,
+    setField,
+    save,
+  } = useUserEditor(users)
 
   const modalElRef = useRef<HTMLDivElement>(null)
   const modalRef = useRef<Modal | null>(null)
@@ -75,7 +75,7 @@ export function BootstrapShowcase({ users }: ShowcaseProps) {
     const instance = Modal.getOrCreateInstance(el, { backdrop: true, keyboard: true })
     modalRef.current = instance
 
-    const onHidden = () => setOpen(false)
+    const onHidden = () => close()
     el.addEventListener('hidden.bs.modal', onHidden)
 
     return () => {
@@ -88,7 +88,7 @@ export function BootstrapShowcase({ users }: ShowcaseProps) {
       document.body.style.removeProperty('overflow')
       document.body.style.removeProperty('padding-right')
     }
-  }, [])
+  }, [close])
 
   useEffect(() => {
     const instance = modalRef.current
@@ -97,45 +97,8 @@ export function BootstrapShowcase({ users }: ShowcaseProps) {
     else instance.hide()
   }, [open])
 
-  const openCreate = () => {
-    setEditing(null)
-    setForm(emptyUserInput())
-    setErrors({})
-    setOpen(true)
-  }
-
-  const openEdit = (user: User) => {
-    setEditing(user)
-    setForm({
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      status: user.status,
-      hireDate: user.hireDate,
-      remark: user.remark,
-    })
-    setErrors({})
-    setOpen(true)
-  }
-
-  const closeModal = () => setOpen(false)
-
   const submit = () => {
-    const input: UserInput = {
-      ...form,
-      name: form.name.trim(),
-      email: form.email.trim(),
-      remark: form.remark.trim(),
-    }
-    const result = editing
-      ? users.updateUser(editing.id, input)
-      : users.createUser(input)
-    if (!result.ok) {
-      setErrors(result.errors)
-      return
-    }
-    setErrors({})
-    setOpen(false)
+    if (save().ok) close()
   }
 
   const allPageSelected =
@@ -316,7 +279,7 @@ export function BootstrapShowcase({ users }: ShowcaseProps) {
                 type="button"
                 className="btn-close"
                 aria-label="关闭"
-                onClick={closeModal}
+                onClick={close}
               />
             </div>
             <div className="modal-body">
@@ -334,15 +297,9 @@ export function BootstrapShowcase({ users }: ShowcaseProps) {
                           type="checkbox"
                           role="switch"
                           id="bs-status"
-                          checked={form.status === 'active'}
+                          checked={draft.status === 'active'}
                           onChange={(e) =>
-                            setForm((current) =>
-                              withUserFieldValue(
-                                current,
-                                'status',
-                                e.target.checked ? 'active' : 'disabled',
-                              ),
-                            )
+                            setField('status', e.target.checked ? 'active' : 'disabled')
                           }
                           aria-label={field.label}
                         />
@@ -367,12 +324,8 @@ export function BootstrapShowcase({ users }: ShowcaseProps) {
                       <select
                         id={`bs-${field.key}`}
                         className={`form-select form-select-sm${errors[field.key] ? ' is-invalid' : ''}`}
-                        value={form[field.key]}
-                        onChange={(e) =>
-                          setForm((current) =>
-                            withUserFieldValue(current, field.key, e.target.value),
-                          )
-                        }
+                        value={draft[field.key]}
+                        onChange={(e) => setField(field.key, e.target.value)}
                       >
                         {field.options?.map((option) => (
                           <option key={option.value} value={option.value}>
@@ -386,12 +339,8 @@ export function BootstrapShowcase({ users }: ShowcaseProps) {
                         className={`form-control form-control-sm${errors[field.key] ? ' is-invalid' : ''}`}
                         rows={3}
                         placeholder={field.placeholder}
-                        value={form[field.key]}
-                        onChange={(e) =>
-                          setForm((current) =>
-                            withUserFieldValue(current, field.key, e.target.value),
-                          )
-                        }
+                        value={draft[field.key]}
+                        onChange={(e) => setField(field.key, e.target.value)}
                       />
                     ) : (
                       <input
@@ -405,12 +354,8 @@ export function BootstrapShowcase({ users }: ShowcaseProps) {
                         }
                         className={`form-control form-control-sm${errors[field.key] ? ' is-invalid' : ''}`}
                         placeholder={field.placeholder}
-                        value={form[field.key]}
-                        onChange={(e) =>
-                          setForm((current) =>
-                            withUserFieldValue(current, field.key, e.target.value),
-                          )
-                        }
+                        value={draft[field.key]}
+                        onChange={(e) => setField(field.key, e.target.value)}
                       />
                     )}
                     {errors[field.key] && (
@@ -423,7 +368,7 @@ export function BootstrapShowcase({ users }: ShowcaseProps) {
               )}
             </div>
             <div className="modal-footer">
-              <button type="button" className="btn btn-outline-secondary btn-sm" onClick={closeModal}>
+              <button type="button" className="btn btn-outline-secondary btn-sm" onClick={close}>
                 取消
               </button>
               <button type="button" className="btn btn-primary btn-sm" onClick={submit}>

@@ -17,16 +17,28 @@ describe('createVueShowcase', () => {
     const mount = createVueShowcase({ createRoot, configureApp, cleanup })
     const element = document.createElement('div')
 
-    const dispose = mount(element, 'dark')
+    const controller = mount(element, 'dark')
 
     expect(createRoot).toHaveBeenCalledWith('dark')
     expect(configureApp).toHaveBeenCalledWith(expect.anything(), 'dark')
     expect(element.textContent).toContain('showcase')
 
-    dispose()
+    controller.dispose()
 
     expect(cleanup).toHaveBeenCalledOnce()
     expect(element.childElementCount).toBe(0)
+  })
+
+  it('forwards Theme Mode changes without remounting when applyMode is given', () => {
+    const applyMode = vi.fn<(mode: ThemeMode) => void>()
+    const createRoot = vi.fn<(mode: ThemeMode) => Component>(() => Root)
+    const mount = createVueShowcase({ createRoot, applyMode })
+
+    const controller = mount(document.createElement('div'), 'light')
+    controller.applyMode?.('dark')
+
+    expect(createRoot).toHaveBeenCalledOnce()
+    expect(applyMode).toHaveBeenCalledWith('dark')
   })
 
   it('cleans up when configuration fails', () => {
