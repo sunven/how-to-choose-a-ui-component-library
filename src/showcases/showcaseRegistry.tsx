@@ -55,6 +55,9 @@ const MantineShowcase = lazyReactShowcase(() =>
 const BaseUiShowcase = lazyReactShowcase(() =>
   import('./base-ui/BaseUiShowcase').then((module) => module.BaseUiShowcase),
 )
+const AstryxShowcase = lazyReactShowcase(() =>
+  import('./astryx/AstryxShowcase').then((module) => module.AstryxShowcase),
+)
 const ElementPlusIsland = lazyVueIsland('element-plus', () =>
   import('./element-plus/mount').then((module) => module.mountElementPlusShowcase),
 )
@@ -115,6 +118,7 @@ export const showcaseRegistry = {
   'semi-design': { Showcase: SemiDesignShowcase },
   mantine: { Showcase: MantineShowcase },
   'base-ui': { Showcase: BaseUiShowcase },
+  astryx: { Showcase: AstryxShowcase },
   'element-plus': { Showcase: ElementPlusIsland },
   'naive-ui': { Showcase: NaiveUiIsland },
   'ant-design-vue': { Showcase: AntDesignVueIsland },

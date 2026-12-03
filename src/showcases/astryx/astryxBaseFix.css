@@ -1,0 +1,11 @@
+/*
+ * Flowbite/Tailwind base styles land as unlayered CSS and therefore beat
+ * Astryx's layered (@layer astryx-base) control styles: inputs rendered
+ * white-on-dark and buttons lost their fills. Re-assert the layered result
+ * inside Astryx scopes only.
+ */
+[data-astryx-theme] :is(button, input, textarea, select) {
+  background-color: revert-layer;
+  border-color: revert-layer;
+  color: revert-layer;
+}

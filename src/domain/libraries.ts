@@ -151,6 +151,24 @@ const CANDIDATE_DEFINITIONS = [
     tagline: 'Headless React 原语库；本站展示不代表官方默认主题。',
   },
   {
+    id: 'astryx',
+    framework: 'react',
+    name: 'Astryx',
+    frameworks: 'React',
+    starsSnapshot: 34700,
+    license: 'MIT',
+    homepage: 'https://astryx.atmeta.com',
+    docs: 'https://astryx.atmeta.com',
+    githubRepo: 'meta/astryx',
+    activity:
+      'Meta 内部八年演进的完整设计系统（Beta 阶段），2026 年初开源后迭代活跃，API 与文档面向人与 AI 协作构建',
+    bundleSize: '预构建 CSS + 按组件子路径导入；需 React 19 与 StyleX 运行时 peer',
+    typescript: '一等支持',
+    styling: 'StyleX（作者侧）；消费侧仅需预构建 CSS，className 可覆盖',
+    tagline:
+      'Meta 开源的完整设计系统（Beta）：主题即 CSS 变量，组件内部开放可组合、面向 Agent 构建。',
+  },
+  {
     id: 'element-plus',
     framework: 'vue',
     name: 'Element Plus',

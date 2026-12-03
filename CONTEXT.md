@@ -135,6 +135,10 @@ _Avoid_: 借扩展之名加新框架；用档案页代替真机 Showcase；把�
 在现有 React 候选之后新增 Base UI（`base-ui`）完整真机 Candidate Library；Form/Table/Modal Showcase、Library Profile 与全站 Theme Mode 全部达到现有交付门槛后，才注册进 Switcher 与路由。Showcase 采用 **Unstyled Showcase**，不使用 Documented Example Skin；仅在 Library Profile 的样式方案与一句话定位中披露 `Unstyled`，Showcase 内不增加解释横幅。React Switcher 中排在 Mantine 之后；React 默认库仍为 Ant Design。
 _Avoid_: 与 MUI 合并为同一 Candidate；仅添加档案或外链；场景未对齐就提前注册；为 Base UI 添加文档示例皮或自研视觉皮；在 Showcase 内增加样式说明横幅
 
+**Astryx Candidate Expansion** (Astryx 候选扩展):
+在现有 React 候选之后新增 Meta 开源的 Astryx（`astryx`，Beta）真机 Candidate Library，排在 Base UI 之后；React 默认库仍为 Ant Design。前置为 **React 19 Baseline**（Astryx 要求 `react >= 19`）。接入口径：`@astryxdesign/core` 与 `@astryxdesign/theme-neutral` 精确锁版本（主题 peer 精确匹配 core），仅用 neutral 单主题保持外观中立，`@stylexjs/stylex` 为运行时 peer；不运行 `astryx init`（不向仓库写 AGENTS/CLAUDE 指南），组件文档用 `npx @astryxdesign/cli` 临时查询；官方 Vite 方式四行 CSS 按序导入 + `<Theme mode>` 映射全站 Theme Mode，随 Showcase 懒加载并由 L1 卸表；Beta 标注只进 Library Profile 文案，不扩展类型。仓内共存要点：`postcss-preset-mantine` 的 light-dark polyfill 全局关闭（否则改写 Astryx 原生 `light-dark()`）；`astryxBaseFix.css` 在 `[data-astryx-theme]` 域内用 `revert-layer` 抵消 Flowbite 未分层 base 对表单控件的覆盖。详见 ADR-0022。
+_Avoid_: 为 Astryx 引入第二份 React；把换肤/多主题塞进本批；让 core 与主题包版本漂移导致 peer 冲突；以 iframe 代替 L1 卸表；把 Beta 状态扩成全局 LibraryProfile 字段；在本仓落盘 CLI 生成的 agent 指南
+
 **Vue Candidate Expansion** (Vue 候选扩展):
 在 Element Plus 之上，首批 Vue 扩展新增 Naive UI（`naive-ui`）、Ant Design Vue（`ant-design-vue`）、Arco Design Vue（`arco-design-vue`）。均以 Vue Island 挂载；Showcase Scenario / Form / Table / Form Chrome / Showcase Data / User **全对齐**；Vue 默认库仍为 Element Plus。后续批次见 **Vue ui-libs Candidate Expansion**。
 _Avoid_: Vue 库缩水场景；把 Ant Design Vue 与 React Ant Design 合成一项；一次收尽所有 Vue 生态库

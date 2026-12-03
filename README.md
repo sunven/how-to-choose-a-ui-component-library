@@ -16,6 +16,8 @@
 - [Arco Design](https://arco.design) — `arco-design`
 - [Semi Design](https://semi.design) — `semi-design`
 - [Mantine](https://mantine.dev) — `mantine`
+- [Base UI](https://base-ui.com) — `base-ui`（Unstyled 原语，非官方默认主题）
+- [Astryx](https://github.com/meta/astryx) — `astryx`（Meta 开源设计系统，Beta；需 React 19）
 
 **Vue**（默认 `/libs/vue/element-plus`）
 
@@ -44,7 +46,7 @@ Ant Design（React）与 Ant Design Vue、PrimeVue 与 Volt UI、React `shadcn` 
 
 ## 数据口径
 
-- GitHub stars 运行时从 GitHub 获取；请求失败时显示 `2026-07-25` 静态快照。
+- GitHub stars 运行时从 GitHub 获取；请求失败时显示静态快照（多数为 `2026-07-25`；Astryx 为 `2026-12-03` 的 34.7k 快照）。
 - 其余档案字段为同日静态摘要，体积与生态描述不是本站实测或评级；选型前请通过对应的官方文档与 GitHub 核对最新信息。
 
 ## 本地运行

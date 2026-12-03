@@ -19,6 +19,7 @@ describe('Candidate Library Catalog', () => {
           'semi-design',
           'mantine',
           'base-ui',
+          'astryx',
         ],
       },
       {
